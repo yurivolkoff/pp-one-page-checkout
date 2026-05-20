@@ -1,0 +1,2288 @@
+<!-- Design library: design/library/promotionpros-pdp.md (tokens) -->
+<!-- Source observed: https://admin.promotionpros.com/onepagecheckout (2026-05-20) -->
+<!-- Baymard: design/knowledge/baymard/checkout.md -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout — PromotionPros</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Brand — copied from design/library/promotionpros-pdp.md */
+    --orange-primary: #FE5000;
+    --orange-hover: #FE6A26;
+    --orange-active: #FE7333;
+    --orange-dark: #CC4100;
+    --navy-primary: #001542;
+    --navy-hover: #001238;
+    --navy-active: #001135;
+    --text-body: #525252;
+    --text-dark: #373737;
+    --text-muted: #6C6C6C;
+    --text-light: #6C6C6C;
+    --border: #D9D9D9;
+    --border-strong: #868686;
+    --bg-page: #FFFFFF;
+    --bg-light: #F4F4F4;
+    --bg-tint: #FAFAFA;
+    --bg-summary: #F7F7F8;
+    --success: #2B7A3B;
+    --error: #D32F2F;
+    --focus-ring: rgba(0,21,66,0.18);
+
+    /* Spacing scale (Bootstrap-aligned) */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 1rem;
+    --space-4: 1.5rem;
+    --space-5: 2rem;
+    --space-6: 3rem;
+
+    --radius-sm: 4px;
+    --radius: 6px;
+    --radius-lg: 10px;
+
+    --shadow-sm: 0 1px 2px rgba(0, 21, 66, 0.06);
+    --shadow-card: 0 2px 12px rgba(0, 21, 66, 0.08);
+    --shadow-cc: 0 6px 22px rgba(0, 21, 66, 0.10), inset 0 0 0 1px rgba(0,21,66,0.08);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Lato', -apple-system, system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--text-body);
+    background: var(--bg-page);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4 { color: var(--text-dark); font-weight: 700; margin: 0; }
+  a { color: var(--navy-primary); }
+  button { font-family: inherit; cursor: pointer; }
+
+  /* ===== Enclosed header ===== [B-CHK008/009] */
+  .topbar {
+    border-bottom: 1px solid var(--border);
+    background: #fff;
+  }
+  .topbar-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: var(--space-3) var(--space-5);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: var(--space-4);
+  }
+  .logo {
+    display: inline-flex; align-items: center; gap: 10px;
+    text-decoration: none; color: var(--navy-primary);
+    font-weight: 900; font-size: 22px; letter-spacing: -0.01em;
+  }
+  .logo .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--orange-primary);
+    display: inline-block;
+    box-shadow: 14px -6px 0 var(--orange-primary), 22px 2px 0 var(--orange-primary);
+    margin-right: 14px;
+  }
+  .logo .tagline {
+    display: block; font-weight: 400; font-size: 11px;
+    color: var(--text-muted); letter-spacing: 0.04em; text-transform: uppercase;
+    margin-top: 1px;
+  }
+
+  .steps {
+    display: inline-flex; align-items: center; gap: var(--space-3);
+    font-size: 14px; font-weight: 500; color: var(--text-light);
+  }
+  .step { display: inline-flex; align-items: center; gap: 8px; }
+  .step .num {
+    width: 22px; height: 22px; border-radius: 50%;
+    display: inline-grid; place-items: center;
+    background: var(--bg-light); color: var(--text-light);
+    font-size: 12px; font-weight: 700;
+  }
+  .step.done .num { background: var(--navy-primary); color: #fff; }
+  .step.done .label { color: var(--navy-primary); }
+  .step.active .num { background: var(--orange-primary); color: #fff; }
+  .step.active .label { color: var(--text-dark); font-weight: 700; }
+  .step .sep { color: var(--border-strong); }
+
+  .secure-tag {
+    justify-self: end;
+    display: inline-flex; align-items: center; gap: 8px;
+    color: var(--navy-primary); font-size: 13px; font-weight: 700;
+  }
+  .secure-tag .icon { display: inline-flex; }
+
+  /* ===== Layout ===== */
+  .checkout {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: var(--space-5) var(--space-5) var(--space-6);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: var(--space-6);
+    align-items: start;
+  }
+  .page-header {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+    margin-bottom: var(--space-2);
+  }
+  .page-header h1 {
+    font-size: 28px;
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+  .page-header .page-sub {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin: 0;
+  }
+  .back-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--navy-primary); text-decoration: none;
+    font-weight: 600; font-size: 13px;
+    margin-left: auto;
+  }
+  .back-link:hover { color: var(--orange-primary); }
+
+  /* ===== Form sections ===== */
+  .section {
+    padding: var(--space-4) 0 var(--space-5);
+    border-top: 1px solid var(--border);
+  }
+  .section:first-of-type { border-top: 0; padding-top: 0; }
+  .section-head {
+    display: flex; align-items: baseline; gap: var(--space-3);
+    margin-bottom: var(--space-3);
+  }
+  .section-num {
+    display: inline-grid; place-items: center;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--navy-primary); color: #fff;
+    font-weight: 700; font-size: 14px;
+    flex: 0 0 28px;
+  }
+  .section-title { font-size: 20px; font-weight: 700; color: var(--text-dark); }
+  .section-hint { font-size: 13px; color: var(--text-muted); margin-left: auto; }
+
+  /* Inputs */
+  .row { display: grid; gap: var(--space-3); margin-bottom: var(--space-3); }
+  .row.cols-2 { grid-template-columns: 1fr 1fr; }
+  .row.zip-grid { grid-template-columns: 140px 1fr 140px; }
+  .row.exp-grid { grid-template-columns: 1fr 1fr 1fr; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label {
+    font-size: 13px; font-weight: 500; color: var(--text-dark);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .field label .req { color: var(--orange-primary); font-weight: 700; }
+  .field label .opt { color: var(--text-light); font-weight: 400; font-size: 12px; }
+  .field .help { font-size: 12px; color: var(--text-muted); margin-top: -2px; }
+  .field .error-msg { font-size: 12px; color: var(--error); font-weight: 500; display: none; }
+  .field.is-invalid .error-msg { display: block; }
+  .field.is-invalid input,
+  .field.is-invalid select { border-color: var(--error); box-shadow: 0 0 0 3px rgba(211,47,47,0.10); }
+  .field.is-valid input { border-color: var(--success); }
+
+  input[type="text"], input[type="email"], input[type="tel"],
+  input[type="date"], input[type="number"], select, textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: #fff;
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--text-dark);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  }
+  input::placeholder, textarea::placeholder { color: #B8B8B8; }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--navy-primary);
+    box-shadow: 0 0 0 3px var(--focus-ring);
+  }
+  textarea { resize: vertical; min-height: 88px; }
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23373737' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+  }
+
+  /* Input wrap for fields that overlay icons/badges on the input itself */
+  .input-wrap { position: relative; }
+  .input-wrap .lead-icon {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    color: var(--navy-primary);
+    pointer-events: none;
+    display: inline-flex; align-items: center;
+  }
+  .input-wrap .trail-hint {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    font-size: 12px; color: var(--text-muted); pointer-events: none;
+    background: #fff; padding: 4px 8px; border: 1px solid var(--border); border-radius: 4px;
+    line-height: 1;
+  }
+  .input-wrap.has-lead-icon input { padding-left: 42px; }
+
+  .address-search input {
+    background-color: var(--bg-tint);
+    font-weight: 500;
+  }
+
+  .toggle-link {
+    background: none; border: 0; padding: 0;
+    color: var(--navy-primary); font-weight: 600; font-size: 13px;
+    text-decoration: underline; text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .toggle-link:hover { color: var(--orange-primary); }
+
+  /* Trust line near address */
+  .trust-row {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; color: var(--text-muted);
+    margin-bottom: var(--space-3);
+    padding: 8px 12px;
+    background: var(--bg-tint);
+    border-radius: var(--radius);
+    border: 1px dashed var(--border);
+  }
+  .trust-row .icon { color: var(--navy-primary); }
+
+  /* Checkboxes */
+  .checkbox {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 14px; color: var(--text-dark); cursor: pointer;
+    user-select: none;
+  }
+  .checkbox input { position: absolute; opacity: 0; pointer-events: none; }
+  .checkbox .box {
+    width: 20px; height: 20px; border-radius: 4px;
+    border: 1.5px solid var(--border-strong); background: #fff;
+    display: inline-grid; place-items: center; flex-shrink: 0;
+    transition: all 0.15s ease;
+  }
+  .checkbox input:checked + .box {
+    background: var(--navy-primary); border-color: var(--navy-primary);
+  }
+  .checkbox .box svg { opacity: 0; }
+  .checkbox input:checked + .box svg { opacity: 1; }
+  .checkbox input:focus-visible + .box { box-shadow: 0 0 0 3px var(--focus-ring); }
+
+  /* ===== Delivery options ===== */
+  .delivery-list { display: grid; gap: 10px; }
+  .ship-option {
+    display: grid;
+    grid-template-columns: 24px 1fr auto auto;
+    gap: var(--space-3);
+    align-items: center;
+    padding: 16px 18px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    background: #fff;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+    position: relative;
+  }
+  .ship-option:hover { border-color: var(--border-strong); }
+  .ship-option input { position: absolute; opacity: 0; pointer-events: none; }
+  .ship-option .radio {
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 1.5px solid var(--border-strong); background: #fff;
+    position: relative;
+  }
+  .ship-option .radio::after {
+    content: ''; position: absolute; inset: 4px;
+    border-radius: 50%; background: transparent; transition: background 0.15s ease;
+  }
+  .ship-option input:checked ~ .radio { border-color: var(--navy-primary); }
+  .ship-option input:checked ~ .radio::after { background: var(--navy-primary); }
+  .ship-option input:checked ~ * { color: var(--text-dark); }
+  .ship-option.is-selected {
+    border-color: var(--navy-primary);
+    background: linear-gradient(0deg, rgba(0,21,66,0.02), rgba(0,21,66,0.02)), #fff;
+  }
+  .ship-option .ship-name {
+    font-weight: 700; color: var(--text-dark); font-size: 15px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .ship-option .ship-name .badge {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 3px 7px; border-radius: 3px;
+    background: var(--navy-primary); color: #fff;
+  }
+  .ship-option .ship-arrival {
+    font-size: 13px; color: var(--text-muted);
+  }
+  .ship-option .ship-arrival.misses { color: var(--error); font-weight: 600; }
+  .ship-option .ship-arrival .check { color: var(--success); font-weight: 700; }
+  .ship-option .ship-price {
+    font-weight: 700; color: var(--text-dark); font-size: 16px;
+  }
+  .ship-option .ship-price.free { color: var(--success); }
+  .ship-option.is-disabled {
+    opacity: 0.55; cursor: not-allowed;
+  }
+
+  .delivery-disclaimer {
+    margin-top: var(--space-3);
+    padding: 12px 14px;
+    background: var(--bg-tint);
+    border-left: 3px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--text-muted);
+  }
+  .delivery-disclaimer strong { color: var(--text-dark); font-weight: 700; }
+  .delivery-disclaimer .row-line {
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .delivery-disclaimer .row-line + .row-line { margin-top: 6px; }
+  .delivery-disclaimer .marker {
+    flex: 0 0 14px; color: var(--navy-primary); margin-top: 2px;
+  }
+
+  /* ===== Artwork section ===== */
+  .artwork-block {
+    border: 1.5px dashed #FFB48A;
+    background: linear-gradient(180deg, #FFFBF8, #FFFFFF);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4);
+    display: grid;
+    grid-template-columns: 56px 1fr auto;
+    gap: var(--space-3);
+    align-items: center;
+    transition: all 0.2s ease;
+  }
+  .artwork-block.uploaded {
+    border: 1.5px solid var(--success);
+    background: linear-gradient(180deg, #F5FBF6, #FFFFFF);
+  }
+  .artwork-block .art-icon {
+    width: 56px; height: 56px; border-radius: 12px;
+    background: #FFF1E5;
+    color: var(--orange-primary);
+    display: grid; place-items: center;
+    flex-shrink: 0;
+  }
+  .artwork-block.uploaded .art-icon {
+    background: #E6F4E9; color: var(--success);
+  }
+  .artwork-block .art-body h4 {
+    font-size: 16px; margin-bottom: 4px;
+  }
+  .artwork-block .art-body p {
+    margin: 0; font-size: 13px; color: var(--text-muted);
+  }
+  .artwork-block .art-body .timeline-note {
+    margin-top: 8px;
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600;
+    color: var(--orange-dark);
+  }
+  .artwork-block.uploaded .art-body .timeline-note {
+    color: var(--success);
+  }
+  .artwork-actions {
+    display: inline-flex; flex-direction: column; gap: 8px;
+    align-items: stretch;
+  }
+  .btn-art {
+    padding: 11px 18px;
+    background: var(--navy-primary); color: #fff;
+    border: 0; border-radius: var(--radius);
+    font-weight: 700; font-size: 13px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .btn-art:hover { background: var(--navy-hover); }
+  .btn-art-secondary {
+    background: transparent;
+    color: var(--text-body);
+    border: 1px solid var(--border-strong);
+    font-weight: 600;
+    padding: 9px 18px;
+  }
+  .btn-art-secondary:hover {
+    border-color: var(--navy-primary); color: var(--navy-primary);
+  }
+
+  /* Artwork chip in summary */
+  .summary-artwork {
+    background: #fff;
+    border: 1px solid #FFD4BC;
+    border-left: 3px solid var(--orange-primary);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    font-size: 13px;
+    display: flex; align-items: center; gap: 10px;
+    color: var(--text-dark);
+  }
+  .summary-artwork.uploaded {
+    border: 1px solid #BFE0C6;
+    border-left: 3px solid var(--success);
+  }
+  .summary-artwork .label {
+    font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--orange-dark); display: block;
+  }
+  .summary-artwork.uploaded .label { color: var(--success); }
+  .summary-artwork .value {
+    font-weight: 700; color: var(--text-dark); font-size: 13px;
+  }
+  .summary-artwork .icon { color: var(--orange-primary); }
+  .summary-artwork.uploaded .icon { color: var(--success); }
+
+  .inhands-block {
+    margin-bottom: var(--space-4);
+    padding: 16px 18px;
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, #FFF6F0 0%, #FFFBF8 100%);
+    border: 1px solid #FFD4BC;
+    display: grid;
+    grid-template-columns: 1fr 200px;
+    gap: var(--space-3);
+    align-items: end;
+  }
+  .inhands-block .inhands-label {
+    font-size: 13px; font-weight: 700; color: var(--orange-dark);
+    text-transform: uppercase; letter-spacing: 0.04em;
+    margin-bottom: 4px;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .inhands-block h4 { font-size: 17px; color: var(--text-dark); margin-bottom: 4px; }
+  .inhands-block p { margin: 0; font-size: 13px; color: var(--text-muted); }
+  .inhands-block input[type="date"] {
+    font-weight: 600;
+    background: #fff;
+  }
+
+  /* ===== Payment tabs ===== [B-CHK016] */
+  .pay-tabs {
+    display: inline-flex;
+    background: var(--bg-light);
+    padding: 4px;
+    border-radius: var(--radius);
+    margin-bottom: var(--space-3);
+    gap: 4px;
+  }
+  .pay-tab {
+    padding: 10px 18px;
+    background: transparent; border: 0;
+    font-size: 14px; font-weight: 700;
+    color: var(--text-muted);
+    border-radius: var(--radius-sm);
+    transition: all 0.15s ease;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .pay-tab.active {
+    background: #fff;
+    color: var(--navy-primary);
+    box-shadow: var(--shadow-sm);
+  }
+  .pay-pane { display: none; }
+  .pay-pane.active { display: block; }
+
+  /* Credit-card frame — [B-CHK033] */
+  .cc-frame {
+    border: 1px solid rgba(0,21,66,0.10);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4);
+    background:
+      radial-gradient(ellipse 600px 200px at 0% 0%, rgba(254, 80, 0, 0.04), transparent 60%),
+      radial-gradient(ellipse 400px 200px at 100% 100%, rgba(0, 21, 66, 0.04), transparent 60%),
+      #FCFCFD;
+    box-shadow: var(--shadow-cc);
+    position: relative;
+  }
+  .cc-frame::before {
+    content: '';
+    position: absolute; top: 14px; right: 14px;
+    width: 36px; height: 28px;
+    border-radius: 5px;
+    background: linear-gradient(135deg, #D6B85A, #9F873A);
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08);
+  }
+  .cc-frame::after {
+    content: ''; position: absolute; top: 22px; right: 18px;
+    width: 22px; height: 1.5px; background: rgba(0,0,0,0.18);
+    box-shadow: 0 4px 0 rgba(0,0,0,0.18), 0 8px 0 rgba(0,0,0,0.18);
+  }
+  .cc-secure-head {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: var(--space-3);
+    color: var(--navy-primary); font-weight: 700; font-size: 13px;
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .cc-brands {
+    display: inline-flex; gap: 6px;
+    margin-left: auto;
+  }
+  .cc-brand {
+    width: 32px; height: 20px; border-radius: 3px;
+    background: #fff; border: 1px solid var(--border);
+    display: inline-grid; place-items: center;
+    font-size: 9px; font-weight: 900; color: var(--text-muted);
+    letter-spacing: 0.04em;
+    transition: opacity 0.2s ease;
+  }
+  .cc-brand.dim { opacity: 0.3; }
+  .cc-brand.visa { color: #1A1F71; }
+  .cc-brand.mc { color: #EB001B; }
+  .cc-brand.amex { color: #006FCF; }
+  .cc-brand.disc { color: #FF6000; }
+
+  .cc-input-wrap { position: relative; }
+  .cc-input-wrap .detected-brand {
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    font-size: 11px; font-weight: 900; padding: 3px 6px;
+    background: var(--navy-primary); color: #fff; border-radius: 3px;
+    letter-spacing: 0.04em;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .cc-input-wrap.has-brand .detected-brand { opacity: 1; }
+
+  .cc-cvv-help {
+    font-size: 11px; color: var(--text-muted);
+    cursor: help; text-decoration: underline dotted;
+    text-underline-offset: 3px;
+  }
+
+  /* PO pane */
+  .po-pane-note {
+    padding: 14px 16px;
+    background: var(--bg-tint);
+    border-radius: var(--radius);
+    border-left: 3px solid var(--navy-primary);
+    font-size: 13px;
+    color: var(--text-body);
+    margin-bottom: var(--space-3);
+  }
+  .po-pane-note strong { color: var(--navy-primary); }
+
+  /* ===== Form footer buttons ===== */
+  .form-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: var(--space-3);
+    padding-top: var(--space-4);
+    margin-top: var(--space-5);
+    border-top: 1px solid var(--border);
+  }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 14px 22px;
+    border-radius: var(--radius);
+    font-weight: 700; font-size: 15px;
+    border: 0;
+    text-decoration: none;
+    transition: all 0.15s ease;
+  }
+  .btn-primary {
+    background: var(--orange-primary); color: #fff;
+    padding: 16px 28px; font-size: 16px;
+    box-shadow: 0 2px 0 var(--orange-dark);
+  }
+  .btn-primary:hover { background: var(--orange-hover); }
+  .btn-primary:active { background: var(--orange-active); box-shadow: none; transform: translateY(1px); }
+  .btn-primary:disabled {
+    background: #E5E5E5; color: #999; box-shadow: none; cursor: not-allowed;
+  }
+  .btn-ghost {
+    background: transparent; color: var(--navy-primary); font-weight: 600;
+    padding: 10px 0;
+  }
+  .btn-ghost:hover { color: var(--orange-primary); }
+
+  .place-bottom { font-size: 17px; padding: 18px 32px; }
+
+  /* ===== Order summary (right column) ===== [B-CHK034] */
+  .summary {
+    position: sticky;
+    top: var(--space-4);
+    background: var(--bg-summary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4);
+    display: grid;
+    gap: var(--space-3);
+  }
+  .summary h3 {
+    font-size: 17px;
+    margin-bottom: 4px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .summary h3 .count { font-size: 13px; color: var(--text-muted); font-weight: 500; }
+  .summary-thumbs {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 0 0;
+  }
+  .summary-thumbs .thumb {
+    width: 44px; height: 44px;
+    border-radius: 6px; flex-shrink: 0;
+    background-size: cover; background-position: center;
+    border: 1px solid var(--border);
+    position: relative;
+  }
+  .summary-thumbs .thumb-1 { background: linear-gradient(135deg, #FE5000, #CC4100); }
+  .summary-thumbs .thumb-2 { background: linear-gradient(135deg, #001542, #2A3F70); }
+  .summary-thumbs .thumb-3 { background: linear-gradient(135deg, #6C6C6C, #373737); }
+  .summary-thumbs .more {
+    width: 44px; height: 44px;
+    border-radius: 6px;
+    background: #fff; border: 1px solid var(--border);
+    display: grid; place-items: center;
+    font-size: 12px; font-weight: 700; color: var(--text-dark);
+  }
+  .summary-toggle {
+    background: none; border: 0; padding: 0;
+    color: var(--navy-primary); font-weight: 700; font-size: 13px;
+    cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+    margin-left: auto;
+  }
+
+  .totals { display: grid; gap: 8px; padding-top: var(--space-3); border-top: 1px dashed var(--border); }
+  .totals .line { display: flex; justify-content: space-between; font-size: 14px; color: var(--text-body); }
+  .totals .line.discount { color: var(--success); font-weight: 600; }
+  .totals .line.pending { color: var(--text-light); font-style: italic; }
+  .totals .line.grand {
+    font-size: 20px; font-weight: 900; color: var(--text-dark);
+    border-top: 1px solid var(--border); padding-top: 12px; margin-top: 6px;
+  }
+
+  /* In-hands surfaced in summary */
+  .summary-inhands {
+    background: #fff;
+    border: 1px solid #FFD4BC;
+    border-left: 3px solid var(--orange-primary);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    font-size: 13px;
+    display: flex; align-items: center; gap: 10px;
+    color: var(--text-dark);
+  }
+  .summary-inhands .label {
+    font-size: 11px; color: var(--orange-dark); font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.06em; display: block;
+  }
+  .summary-inhands .value {
+    font-weight: 700; color: var(--text-dark);
+  }
+  .summary-inhands .value.empty { color: var(--text-light); font-weight: 500; font-style: italic; }
+  .summary-inhands .icon { color: var(--orange-primary); }
+
+  .promo-row {
+    padding: var(--space-3) 0;
+    border-top: 1px dashed var(--border);
+  }
+  .promo-toggle {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: none; border: 0; padding: 0;
+    color: var(--navy-primary); font-weight: 700; font-size: 14px;
+    cursor: pointer;
+  }
+  .promo-toggle .chev { transition: transform 0.2s ease; }
+  .promo-toggle.open .chev { transform: rotate(180deg); }
+  .promo-field {
+    display: none;
+    margin-top: var(--space-3);
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+  .promo-field.open { display: grid; }
+  .promo-field button {
+    background: var(--navy-primary); color: #fff;
+    border: 0; padding: 0 16px;
+    border-radius: var(--radius);
+    font-weight: 700; font-size: 14px;
+  }
+
+  .summary-cta {
+    width: 100%; justify-content: center;
+    padding: 16px;
+  }
+  .summary-trust {
+    text-align: center;
+    font-size: 11px; color: var(--text-muted);
+    line-height: 1.6;
+    padding-top: 6px;
+  }
+  .trust-icons {
+    display: flex; justify-content: center; gap: 10px;
+    padding-top: 6px;
+    color: var(--text-muted);
+  }
+
+  /* Animations */
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .section { animation: fadeIn 0.4s ease both; }
+  .section:nth-of-type(2) { animation-delay: 0.05s; }
+  .section:nth-of-type(3) { animation-delay: 0.10s; }
+  .section:nth-of-type(4) { animation-delay: 0.15s; }
+  .section:nth-of-type(5) { animation-delay: 0.20s; }
+
+  /* ===== Address — collapsible structured fields ===== */
+  .addr-suggestions {
+    position: absolute; left: 0; right: 0; top: calc(100% + 4px);
+    background: #fff; border: 1px solid var(--border-strong);
+    border-radius: var(--radius); box-shadow: var(--shadow-card);
+    z-index: 10; max-height: 280px; overflow-y: auto;
+    display: none;
+  }
+  .addr-suggestions.open { display: block; }
+  .addr-suggestions .sugg {
+    padding: 10px 14px; cursor: pointer; font-size: 14px;
+    display: flex; align-items: center; gap: 10px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-dark);
+  }
+  .addr-suggestions .sugg:last-child { border-bottom: 0; }
+  .addr-suggestions .sugg:hover, .addr-suggestions .sugg.focused { background: var(--bg-tint); }
+  .addr-suggestions .sugg .pin {
+    color: var(--navy-primary); flex-shrink: 0;
+  }
+  .addr-suggestions .sugg .text strong { color: var(--text-dark); }
+  .addr-suggestions .sugg .text small { display:block; color: var(--text-muted); font-size: 12px; }
+
+  .addr-manual-toggle {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; margin-top: 2px;
+  }
+  .addr-fields-wrap {
+    display: none;
+    margin-top: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: 1px dashed var(--border);
+  }
+  .addr-fields-wrap.open { display: block; }
+  .addr-summary {
+    display: none;
+    align-items: center; gap: var(--space-3);
+    padding: 12px 14px;
+    background: var(--bg-tint);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-top: var(--space-3);
+    font-size: 14px;
+    color: var(--text-dark);
+  }
+  .addr-summary.open { display: flex; }
+  .addr-summary .icon { color: var(--success); flex-shrink: 0; }
+  .addr-summary .addr-text { flex: 1; line-height: 1.5; }
+  .addr-summary .edit-link {
+    background: none; border: 0; padding: 0;
+    color: var(--navy-primary); font-weight: 600; font-size: 13px;
+    cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+  }
+
+  /* ===== Billing accordion ===== */
+  .billing-fields {
+    display: none;
+    margin-top: var(--space-3);
+    padding: var(--space-3);
+    background: var(--bg-tint);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+  }
+  .billing-fields.open { display: block; animation: slideDown 0.25s ease; }
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .billing-fields h4 {
+    font-size: 14px; margin-bottom: var(--space-3);
+    color: var(--text-dark);
+  }
+
+  /* ===== Quote tab pane ===== */
+  .quote-frame {
+    border: 1px solid rgba(0,21,66,0.10);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4);
+    background: linear-gradient(135deg, #F4F7FC 0%, #FCFDFF 100%);
+  }
+  .quote-frame .quote-head {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: var(--space-3);
+    color: var(--navy-primary); font-weight: 700;
+    font-size: 14px;
+  }
+  .quote-frame .quote-explain {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: var(--space-3);
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-body);
+  }
+  .quote-frame .quote-explain ol {
+    margin: 8px 0 0; padding-left: 20px;
+  }
+  .quote-frame .quote-explain ol li { margin-bottom: 4px; }
+  .quote-frame .quote-explain strong { color: var(--navy-primary); }
+
+  /* ===== In-hands validation ===== */
+  .inhands-feedback {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    line-height: 1.45;
+    display: none;
+    align-items: flex-start; gap: 8px;
+  }
+  .inhands-feedback.show { display: flex; }
+  .inhands-feedback.error {
+    background: #FEF2F2; color: #991B1B; border: 1px solid #FCA5A5;
+  }
+  .inhands-feedback.warning {
+    background: #FFF7ED; color: #9A3412; border: 1px solid #FDBA74;
+  }
+  .inhands-feedback.info {
+    background: #EFF6FF; color: #1E40AF; border: 1px solid #93C5FD;
+  }
+
+  /* ===== Step links ===== */
+  .step.link {
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .step.link:hover .label { color: var(--orange-primary); }
+  .step.link:hover .num { background: var(--navy-hover); }
+
+  /* ===== Tooltip / popover ===== */
+  .tooltip-wrap { position: relative; display: inline-flex; }
+  .tooltip-btn {
+    background: none; border: 0; padding: 0; cursor: pointer;
+    display: inline-grid; place-items: center;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    color: var(--text-muted);
+    transition: color 0.15s ease;
+  }
+  .tooltip-btn:hover { color: var(--navy-primary); }
+  .tooltip-content {
+    position: absolute; bottom: calc(100% + 8px); right: -10px;
+    background: var(--text-dark); color: #fff;
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    font-size: 12px; font-weight: 400;
+    line-height: 1.5;
+    min-width: 220px; max-width: 280px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    text-align: left;
+    z-index: 20;
+    opacity: 0; pointer-events: none;
+    transform: translateY(4px);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+  .tooltip-wrap.open .tooltip-content {
+    opacity: 1; pointer-events: auto; transform: translateY(0);
+  }
+  .tooltip-content::after {
+    content: ''; position: absolute; top: 100%; right: 14px;
+    border: 6px solid transparent;
+    border-top-color: var(--text-dark);
+  }
+
+  /* CVV popover */
+  .cvv-popover { width: 320px; max-width: 320px; }
+  .cvv-popover .cards {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    margin-top: 8px;
+  }
+  .cvv-popover .card-vis {
+    background: #fff;
+    border-radius: 6px;
+    padding: 8px;
+    color: var(--text-dark);
+    font-size: 10px;
+    line-height: 1.3;
+    position: relative;
+    height: 60px;
+  }
+  .cvv-popover .card-vis .stripe {
+    position: absolute; top: 12px; left: 0; right: 0;
+    height: 14px; background: #2a2a2a;
+  }
+  .cvv-popover .card-vis .cvv-spot {
+    position: absolute; right: 8px; bottom: 8px;
+    background: #FFE082; color: #000; padding: 2px 6px;
+    font-weight: 900; font-size: 11px; border-radius: 2px;
+  }
+  .cvv-popover .card-vis .cvv-spot.front {
+    top: 8px; bottom: auto;
+  }
+  .cvv-popover .card-vis strong { color: var(--text-dark); }
+  .cvv-popover .card-label {
+    font-weight: 700; color: #fff; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.04em;
+    margin-bottom: 4px; display: block;
+  }
+
+  /* ===== Drag-drop / file ===== */
+  .artwork-block.dragover {
+    border-color: var(--orange-primary);
+    background: linear-gradient(180deg, #FFE9D9, #FFFFFF);
+  }
+  .artwork-block input[type="file"] {
+    position: absolute; opacity: 0; pointer-events: none;
+    width: 1px; height: 1px;
+  }
+  .upload-progress {
+    grid-column: 1 / -1;
+    margin-top: var(--space-3);
+    height: 6px;
+    background: var(--bg-light);
+    border-radius: 99px;
+    overflow: hidden;
+    display: none;
+  }
+  .upload-progress.active { display: block; }
+  .upload-progress .bar {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--orange-primary), var(--orange-hover));
+    transition: width 0.3s ease;
+  }
+  .file-preview {
+    display: none;
+    grid-column: 1 / -1;
+    margin-top: var(--space-3);
+    align-items: center; gap: 12px;
+    padding: 12px;
+    background: #fff;
+    border: 1px solid var(--success);
+    border-radius: var(--radius);
+  }
+  .file-preview.active { display: flex; }
+  .file-preview .thumb {
+    width: 48px; height: 48px;
+    border-radius: 6px;
+    background: var(--bg-tint);
+    display: grid; place-items: center;
+    color: var(--text-muted);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .file-preview .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .file-preview .meta { flex: 1; min-width: 0; }
+  .file-preview .meta .name {
+    font-weight: 700; color: var(--text-dark); font-size: 13px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .file-preview .meta .size {
+    font-size: 12px; color: var(--text-muted);
+  }
+  .file-preview .replace-link {
+    background: none; border: 0; padding: 0; cursor: pointer;
+    color: var(--navy-primary); font-weight: 600; font-size: 13px;
+    text-decoration: underline; text-underline-offset: 3px;
+  }
+
+  /* Send-later explanation */
+  .send-later-explain {
+    grid-column: 1 / -1;
+    margin-top: var(--space-3);
+    padding: 14px 16px;
+    background: var(--bg-tint);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--navy-primary);
+    border-radius: var(--radius);
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-body);
+    display: none;
+  }
+  .send-later-explain.show { display: block; }
+  .send-later-explain h5 {
+    margin: 0 0 8px; font-size: 13px; font-weight: 700;
+    color: var(--navy-primary); text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .send-later-explain ol {
+    margin: 0; padding-left: 20px;
+  }
+  .send-later-explain ol li { margin-bottom: 4px; }
+  .send-later-explain strong { color: var(--text-dark); }
+
+  /* ===== Form footer — bottom Place Order ===== */
+  .form-footer {
+    margin-top: var(--space-5);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: flex-end;
+  }
+  .form-footer .btn-primary {
+    padding: 16px 32px; font-size: 16px;
+  }
+
+  /* ===== Discount tooltip in summary ===== */
+  .summary .totals .line .with-tip {
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+
+  /* Small screens — keep but minimal */
+  @media (max-width: 1024px) {
+    .checkout { grid-template-columns: 1fr; }
+    .summary { position: static; }
+    .row.cols-2, .row.zip-grid, .row.exp-grid { grid-template-columns: 1fr; }
+    .topbar-inner { grid-template-columns: 1fr; row-gap: var(--space-3); justify-items: center; }
+    .secure-tag { justify-self: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Enclosed header: logo + 3-step indicator + secure badge. [B-CHK008] strips global nav. [B-CHK009] one indicator per actual step. -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="#" class="logo" aria-label="PromotionPros">
+      <span>
+        <span class="dot"></span>PromotionPros
+        <span class="tagline">Put your brand on it.</span>
+      </span>
+    </a>
+    <nav class="steps" aria-label="Checkout progress">
+      <a href="cart.html" class="step done link"><span class="num">✓</span><span class="label">Cart</span></a>
+      <span class="sep">›</span>
+      <span class="step active"><span class="num">2</span><span class="label">Checkout</span></span>
+      <span class="sep">›</span>
+      <span class="step" aria-disabled="true"><span class="num">3</span><span class="label">Confirmation</span></span>
+    </nav>
+    <div class="secure-tag">
+      <span class="icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </span>
+      <span>Secure 256-bit checkout</span>
+    </div>
+  </div>
+</header>
+
+<main class="checkout">
+  <div class="page-header">
+    <h1>Checkout</h1>
+    <p class="page-sub">Almost there — review the details below and place your order.</p>
+    <a href="#" class="back-link" aria-label="Back to cart">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      Back to cart
+    </a>
+  </div>
+
+  <!-- ============ LEFT COLUMN: FORM ============ -->
+  <form id="checkoutForm" novalidate>
+
+    <!-- 1. CONTACT — who you are and how we reach you (name, company, email, phone) -->
+    <section class="section" aria-labelledby="s1">
+      <div class="section-head">
+        <span class="section-num">1</span>
+        <h2 class="section-title" id="s1">Contact</h2>
+        <span class="section-hint">We'll send order updates here</span>
+      </div>
+      <div class="row cols-2">
+        <div class="field">
+          <label for="fullname">Full Name <span class="req">*</span></label>
+          <input id="fullname" type="text" autocomplete="name" placeholder="Jane Smith" required>
+          <span class="error-msg">Please enter your full name.</span>
+        </div>
+        <div class="field">
+          <label for="company">Company <span class="opt">— optional</span></label>
+          <input id="company" type="text" autocomplete="organization" placeholder="Acme Corporation">
+        </div>
+      </div>
+      <div class="row cols-2">
+        <div class="field">
+          <label for="email">Email <span class="req">*</span></label>
+          <input id="email" type="email" autocomplete="email" placeholder="you@company.com" required>
+          <span class="error-msg">Please enter a valid email address.</span>
+        </div>
+        <div class="field">
+          <label for="phone">Phone <span class="req">*</span> <span class="opt">— in case we have a question about your order</span></label>
+          <input id="phone" type="tel" autocomplete="tel" placeholder="(555) 123-4567" required>
+          <span class="error-msg">Please enter a valid phone number.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. SHIPPING ADDRESS [B-CHK024 line2 hidden][B-CHK021 ZIP autofill][B-CHK025 trust line] -->
+    <section class="section" aria-labelledby="s2">
+      <div class="section-head">
+        <span class="section-num">2</span>
+        <h2 class="section-title" id="s2">Shipping address</h2>
+      </div>
+
+      <div class="trust-row">
+        <span class="icon" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </span>
+        <span>We use your details only to fulfill this order. We never share or sell your information.</span>
+      </div>
+
+      <div class="row">
+        <div class="field address-search">
+          <label for="addresssearch">Address <span class="req">*</span></label>
+          <div class="input-wrap has-lead-icon">
+            <span class="lead-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            </span>
+            <input id="addresssearch" type="text" placeholder="Start typing your address — we'll fill in the details" autocomplete="off">
+            <div class="addr-suggestions" id="addrSuggestions" role="listbox"></div>
+          </div>
+          <button type="button" class="toggle-link addr-manual-toggle" id="manualToggle">
+            Or enter address manually
+          </button>
+        </div>
+      </div>
+
+      <!-- Confirmed-address summary (shown after autocomplete + collapse) -->
+      <div class="addr-summary" id="addrSummary">
+        <span class="icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 10 18 20 6"/></svg>
+        </span>
+        <span class="addr-text" id="addrSummaryText"></span>
+        <button type="button" class="edit-link" id="addrEditLink">Edit details</button>
+      </div>
+
+      <!-- Structured fields — hidden by default; expanded after autocomplete or manual toggle -->
+      <div class="addr-fields-wrap" id="addrFieldsWrap">
+        <div class="row">
+          <div class="field">
+            <label for="address1">Street address <span class="req">*</span></label>
+            <input id="address1" type="text" autocomplete="address-line1" placeholder="123 Main Street" required>
+            <span class="error-msg">Please enter a street address.</span>
+          </div>
+          <button type="button" class="toggle-link" id="line2Toggle" style="text-align:left; justify-self:start;">+ Apartment, suite, floor, etc.</button>
+          <div class="field" id="line2Wrap" style="display:none;">
+            <label for="line2">Apartment, suite, floor, etc. <span class="opt">— optional</span></label>
+            <input id="line2" type="text" autocomplete="address-line2">
+          </div>
+        </div>
+
+        <div class="row zip-grid">
+          <div class="field">
+            <label for="zip">ZIP <span class="req">*</span></label>
+            <input id="zip" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="10" placeholder="60606">
+            <span class="help">City &amp; state will fill automatically.</span>
+            <span class="error-msg">Please enter a valid 5-digit ZIP code.</span>
+          </div>
+          <div class="field">
+            <label for="city">City <span class="req">*</span></label>
+            <input id="city" type="text" autocomplete="address-level2" placeholder="—" required>
+            <span class="error-msg">Please enter a city.</span>
+          </div>
+          <div class="field">
+            <label for="state">State <span class="req">*</span></label>
+            <select id="state" autocomplete="address-level1" required>
+              <option value="">—</option>
+              <option value="AL">AL — Alabama</option><option value="AK">AK — Alaska</option><option value="AZ">AZ — Arizona</option>
+              <option value="AR">AR — Arkansas</option><option value="CA">CA — California</option><option value="CO">CO — Colorado</option>
+              <option value="CT">CT — Connecticut</option><option value="DE">DE — Delaware</option><option value="FL">FL — Florida</option>
+              <option value="GA">GA — Georgia</option><option value="HI">HI — Hawaii</option><option value="ID">ID — Idaho</option>
+              <option value="IL">IL — Illinois</option><option value="IN">IN — Indiana</option><option value="IA">IA — Iowa</option>
+              <option value="KS">KS — Kansas</option><option value="KY">KY — Kentucky</option><option value="LA">LA — Louisiana</option>
+              <option value="ME">ME — Maine</option><option value="MD">MD — Maryland</option><option value="MA">MA — Massachusetts</option>
+              <option value="MI">MI — Michigan</option><option value="MN">MN — Minnesota</option><option value="MS">MS — Mississippi</option>
+              <option value="MO">MO — Missouri</option><option value="MT">MT — Montana</option><option value="NE">NE — Nebraska</option>
+              <option value="NV">NV — Nevada</option><option value="NH">NH — New Hampshire</option><option value="NJ">NJ — New Jersey</option>
+              <option value="NM">NM — New Mexico</option><option value="NY">NY — New York</option><option value="NC">NC — North Carolina</option>
+              <option value="ND">ND — North Dakota</option><option value="OH">OH — Ohio</option><option value="OK">OK — Oklahoma</option>
+              <option value="OR">OR — Oregon</option><option value="PA">PA — Pennsylvania</option><option value="RI">RI — Rhode Island</option>
+              <option value="SC">SC — South Carolina</option><option value="SD">SD — South Dakota</option><option value="TN">TN — Tennessee</option>
+              <option value="TX">TX — Texas</option><option value="UT">UT — Utah</option><option value="VT">VT — Vermont</option>
+              <option value="VA">VA — Virginia</option><option value="WA">WA — Washington</option><option value="WV">WV — West Virginia</option>
+              <option value="WI">WI — Wisconsin</option><option value="WY">WY — Wyoming</option>
+            </select>
+            <span class="error-msg">Please select a state.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top: var(--space-3);">
+        <label class="checkbox">
+          <input type="checkbox" id="billingSame" checked>
+          <span class="box">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 10 18 20 6"/></svg>
+          </span>
+          <span>Billing address is the same as shipping</span>
+        </label>
+      </div>
+
+      <!-- Billing fields — slide down when "billing same" is unchecked -->
+      <div class="billing-fields" id="billingFields">
+        <h4>Billing address</h4>
+        <div class="row">
+          <div class="field">
+            <label for="bill_address1">Street address <span class="req">*</span></label>
+            <input id="bill_address1" type="text" autocomplete="billing address-line1" placeholder="123 Main Street">
+          </div>
+        </div>
+        <div class="row zip-grid">
+          <div class="field">
+            <label for="bill_zip">ZIP <span class="req">*</span></label>
+            <input id="bill_zip" type="text" inputmode="numeric" autocomplete="billing postal-code" maxlength="10">
+          </div>
+          <div class="field">
+            <label for="bill_city">City <span class="req">*</span></label>
+            <input id="bill_city" type="text" autocomplete="billing address-level2">
+          </div>
+          <div class="field">
+            <label for="bill_state">State <span class="req">*</span></label>
+            <select id="bill_state" autocomplete="billing address-level1">
+              <option value="">—</option>
+              <option value="AL">AL</option><option value="AK">AK</option><option value="AZ">AZ</option><option value="AR">AR</option>
+              <option value="CA">CA</option><option value="CO">CO</option><option value="CT">CT</option><option value="DE">DE</option>
+              <option value="FL">FL</option><option value="GA">GA</option><option value="HI">HI</option><option value="ID">ID</option>
+              <option value="IL">IL</option><option value="IN">IN</option><option value="IA">IA</option><option value="KS">KS</option>
+              <option value="KY">KY</option><option value="LA">LA</option><option value="ME">ME</option><option value="MD">MD</option>
+              <option value="MA">MA</option><option value="MI">MI</option><option value="MN">MN</option><option value="MS">MS</option>
+              <option value="MO">MO</option><option value="MT">MT</option><option value="NE">NE</option><option value="NV">NV</option>
+              <option value="NH">NH</option><option value="NJ">NJ</option><option value="NM">NM</option><option value="NY">NY</option>
+              <option value="NC">NC</option><option value="ND">ND</option><option value="OH">OH</option><option value="OK">OK</option>
+              <option value="OR">OR</option><option value="PA">PA</option><option value="RI">RI</option><option value="SC">SC</option>
+              <option value="SD">SD</option><option value="TN">TN</option><option value="TX">TX</option><option value="UT">UT</option>
+              <option value="VT">VT</option><option value="VA">VA</option><option value="WA">WA</option><option value="WV">WV</option>
+              <option value="WI">WI</option><option value="WY">WY</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. DELIVERY [B-CHK003 costs upfront][B-CHK017 cheapest preselected][B-CHK018 dates not speeds] -->
+    <!-- In-hands date lives HERE because it determines which shipping options are viable. -->
+    <section class="section" aria-labelledby="s3">
+      <div class="section-head">
+        <span class="section-num">3</span>
+        <h2 class="section-title" id="s3">Delivery</h2>
+      </div>
+
+      <div class="inhands-block">
+        <div>
+          <span class="inhands-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            Event-driven order
+          </span>
+          <h4>When do you need this in-hands?</h4>
+          <p>We'll match shipping options against your date and flag any that won't arrive in time.</p>
+        </div>
+        <div class="field">
+          <label for="inhands" style="visibility:hidden; height:0; margin:0;">In-hands date</label>
+          <input id="inhands" type="date" value="2026-05-26" min="2026-05-21">
+        </div>
+        <div class="inhands-feedback" id="inhandsFeedback" role="status"></div>
+      </div>
+
+      <div class="delivery-list" role="radiogroup" aria-label="Shipping method">
+        <label class="ship-option is-selected" data-arrival="2026-05-26" data-name="FedEx Ground">
+          <input type="radio" name="shipping" value="ground" checked>
+          <span class="radio"></span>
+          <span>
+            <span class="ship-name">FedEx Ground <span class="badge">Cheapest</span></span>
+            <span class="ship-arrival" data-arrival-label></span>
+          </span>
+          <span class="ship-price free">FREE</span>
+        </label>
+
+        <label class="ship-option" data-arrival="2026-05-22" data-name="FedEx 2-Day Air">
+          <input type="radio" name="shipping" value="2day">
+          <span class="radio"></span>
+          <span>
+            <span class="ship-name">FedEx 2-Day Air</span>
+            <span class="ship-arrival" data-arrival-label></span>
+          </span>
+          <span class="ship-price">$89.40</span>
+        </label>
+
+        <label class="ship-option" data-arrival="2026-05-21" data-name="FedEx Overnight">
+          <input type="radio" name="shipping" value="overnight">
+          <span class="radio"></span>
+          <span>
+            <span class="ship-name">FedEx Overnight</span>
+            <span class="ship-arrival" data-arrival-label></span>
+          </span>
+          <span class="ship-price">$214.20</span>
+        </label>
+
+        <label class="ship-option" data-arrival="2026-05-28" data-name="FedEx Economy">
+          <input type="radio" name="shipping" value="economy">
+          <span class="radio"></span>
+          <span>
+            <span class="ship-name">FedEx Economy</span>
+            <span class="ship-arrival" data-arrival-label></span>
+          </span>
+          <span class="ship-price">$0.00</span>
+        </label>
+      </div>
+
+      <div class="delivery-disclaimer">
+        <div class="row-line">
+          <span class="marker" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+          </span>
+          <span><strong>Arrival dates assume</strong> the order is placed today and artwork is approved within 24 hours of our proof being sent.</span>
+        </div>
+        <div class="row-line">
+          <span class="marker" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h13l5 5v5h-3"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+          </span>
+          <span>PromotionPros is not responsible for delays caused by the shipping carrier. Carrier ETAs are estimates and not guaranteed.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PAYMENT [B-CHK016 tabbed][B-CHK033 visually distinct CC frame][B-CHK032 auto-format + brand detect] -->
+    <section class="section" aria-labelledby="s4">
+      <div class="section-head">
+        <span class="section-num">4</span>
+        <h2 class="section-title" id="s4">Payment</h2>
+      </div>
+
+      <div class="pay-tabs" role="tablist">
+        <button type="button" class="pay-tab active" data-pane="cc" role="tab" aria-selected="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20"/></svg>
+          Credit card
+        </button>
+        <button type="button" class="pay-tab" data-pane="po" role="tab" aria-selected="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg>
+          Purchase Order
+        </button>
+        <button type="button" class="pay-tab" data-pane="quote" role="tab" aria-selected="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H5.17L4 17.17V4z"/><path d="M8 8h8M8 12h5"/></svg>
+          Request a Quote
+        </button>
+      </div>
+
+      <!-- Credit Card pane -->
+      <div class="pay-pane active" id="pane-cc" role="tabpanel">
+        <div class="cc-frame">
+          <div class="cc-secure-head">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>Encrypted &amp; PCI-DSS compliant</span>
+            <div class="cc-brands" aria-label="Accepted cards">
+              <span class="cc-brand visa" id="brand-visa">VISA</span>
+              <span class="cc-brand mc" id="brand-mc">MC</span>
+              <span class="cc-brand amex" id="brand-amex">AMEX</span>
+              <span class="cc-brand disc" id="brand-disc">DISC</span>
+            </div>
+          </div>
+
+          <div class="row" style="margin-bottom: 14px;">
+            <div class="field">
+              <label for="ccnumber">Card number <span class="req">*</span></label>
+              <div class="cc-input-wrap" id="ccWrap">
+                <input id="ccnumber" type="text" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456" maxlength="23">
+                <span class="detected-brand" id="detectedBrand">VISA</span>
+              </div>
+              <span class="error-msg">Card number doesn't match a known card type — please double-check.</span>
+            </div>
+          </div>
+          <div class="row exp-grid" style="margin-bottom: 14px;">
+            <div class="field">
+              <label for="ccexp">Expiry <span class="req">*</span></label>
+              <input id="ccexp" type="text" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY" maxlength="5">
+              <span class="error-msg">Please enter a future expiration date as MM/YY.</span>
+            </div>
+            <div class="field">
+              <label for="cccvv">
+                CVV <span class="req">*</span>
+                <span class="tooltip-wrap" id="cvvTip">
+                  <button type="button" class="tooltip-btn" id="cvvTipBtn" aria-label="Where is the CVV?">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                  </button>
+                  <span class="tooltip-content cvv-popover" role="tooltip">
+                    <span class="card-label">Where to find your CVV</span>
+                    <div class="cards">
+                      <div class="card-vis">
+                        <div class="stripe"></div>
+                        <div class="cvv-spot">123</div>
+                        <strong style="position:absolute; bottom:6px; left:8px;">Visa / MC</strong>
+                      </div>
+                      <div class="card-vis">
+                        <div class="cvv-spot front">1234</div>
+                        <strong style="position:absolute; bottom:6px; left:8px;">Amex</strong>
+                      </div>
+                    </div>
+                  </span>
+                </span>
+              </label>
+              <input id="cccvv" type="text" inputmode="numeric" autocomplete="cc-csc" placeholder="•••" maxlength="4">
+              <span class="error-msg">Please enter the 3-digit code on the back of your card (4 digits for Amex).</span>
+            </div>
+            <div class="field">
+              <label for="ccname">Name on card <span class="req">*</span></label>
+              <input id="ccname" type="text" autocomplete="cc-name" placeholder="Exactly as it appears">
+              <span class="error-msg">Please enter the name on the card.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Purchase Order pane -->
+      <div class="pay-pane" id="pane-po" role="tabpanel">
+        <div class="po-pane-note">
+          <strong>Net 30 terms</strong> available for approved business accounts. We'll send an invoice after the order ships.
+        </div>
+        <div class="row cols-2">
+          <div class="field">
+            <label for="ponumber">PO Number <span class="req">*</span></label>
+            <input id="ponumber" type="text" placeholder="e.g. PO-2026-0451">
+            <span class="error-msg">Please enter your PO number.</span>
+          </div>
+          <div class="field">
+            <label for="poapprover">Approver name <span class="req">*</span></label>
+            <input id="poapprover" type="text" placeholder="Buyer or AP contact">
+            <span class="error-msg">Please enter the approver's name.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Request a Quote pane -->
+      <div class="pay-pane" id="pane-quote" role="tabpanel">
+        <div class="quote-frame">
+          <div class="quote-head">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H5.17L4 17.17V4z"/></svg>
+            <span>Formal quote — no payment now</span>
+          </div>
+          <div class="quote-explain">
+            We'll review the order and email you a formal quote. <strong>No charge until you approve.</strong>
+            <ol>
+              <li>Submit this request — takes a minute.</li>
+              <li>We confirm pricing, lead times, and shipping within <strong>1 business hour</strong>.</li>
+              <li>You approve the quote — that's when we start the order.</li>
+            </ol>
+          </div>
+          <div class="row cols-2">
+            <div class="field">
+              <label for="quoteBudget">Budget range <span class="opt">— optional</span></label>
+              <select id="quoteBudget">
+                <option value="">Select range</option>
+                <option>Under $5,000</option>
+                <option>$5,000–$25,000</option>
+                <option>$25,000–$100,000</option>
+                <option>Over $100,000</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="quoteApprover">Approver / decision-maker <span class="opt">— optional</span></label>
+              <input id="quoteApprover" type="text" placeholder="Name of person who'll approve">
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="quoteContext">Anything else we should know? <span class="opt">— optional</span></label>
+              <textarea id="quoteContext" placeholder="Tax exemption, multi-address shipping, custom packaging — anything that affects the quote."></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ARTWORK — surface upload status during checkout; affects timeline (24h proof approval) -->
+    <section class="section" aria-labelledby="s5">
+      <div class="section-head">
+        <span class="section-num">5</span>
+        <h2 class="section-title" id="s5">Artwork</h2>
+        <span class="section-hint">Affects your in-hands date</span>
+      </div>
+
+      <div class="artwork-block" id="artworkBlock">
+        <input type="file" id="artFileInput" accept=".png,.jpg,.jpeg,.pdf,.ai,.eps,.svg">
+        <div class="art-icon" id="artIcon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <div class="art-body">
+          <h4 id="artTitle">No artwork uploaded yet</h4>
+          <p id="artDesc">Drag a file here or click <strong>Upload now</strong> — or send it after ordering. We accept PNG, JPG, PDF, AI, EPS, SVG up to 50 MB.</p>
+          <span class="timeline-note" id="artTimelineNote">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            Your in-hands date assumes artwork approved within 24 hours.
+          </span>
+        </div>
+        <div class="artwork-actions">
+          <button type="button" class="btn-art" id="artUploadBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Upload now
+          </button>
+          <button type="button" class="btn-art btn-art-secondary" id="artSendLaterBtn">
+            I'll send it later
+          </button>
+        </div>
+
+        <div class="upload-progress" id="uploadProgress"><div class="bar" id="uploadBar"></div></div>
+
+        <div class="file-preview" id="filePreview">
+          <div class="thumb" id="fileThumb"></div>
+          <div class="meta">
+            <div class="name" id="fileName">artwork.png</div>
+            <div class="size" id="fileSize">2.4 MB</div>
+          </div>
+          <button type="button" class="replace-link" id="replaceFileBtn">Replace</button>
+        </div>
+
+        <div class="send-later-explain" id="sendLaterExplain">
+          <h5>How "send later" works</h5>
+          <ol>
+            <li>Place your order now — we won't bill you for the artwork step.</li>
+            <li>Within <strong>1 hour</strong> we'll email you a secure upload link.</li>
+            <li>Once uploaded, our team proofs it and emails you a digital mock-up.</li>
+            <li><strong>Within 24 hours of receiving the mock-up</strong>, please approve or request changes — otherwise your in-hands date may shift.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. ORDER DETAILS (B2B) -->
+    <section class="section" aria-labelledby="s6">
+      <div class="section-head">
+        <span class="section-num">6</span>
+        <h2 class="section-title" id="s6">Order details</h2>
+        <span class="section-hint">Optional notes for our production team</span>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="poref">PO / Reference number <span class="opt">— optional</span></label>
+          <input id="poref" type="text" placeholder="Your internal reference">
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="notes">Special instructions <span class="opt">— optional</span></label>
+          <textarea id="notes" placeholder="Anything our team should know — preferred ship-date splits, packaging, recipient notes, or art changes after approval."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Place Order — duplicate of sticky right-rail CTA per [B-CHK006] -->
+    <div class="form-footer">
+      <button type="button" class="btn btn-primary" id="placeOrderBottom" data-action-label="Place order">
+        <span class="cta-icon" id="ctaIconBottom">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </span>
+        <span class="cta-label">Place order — <span class="cta-total">$42,017.42</span></span>
+      </button>
+    </div>
+  </form>
+
+  <!-- ============ RIGHT COLUMN: ORDER SUMMARY ============ -->
+  <aside class="summary" aria-label="Order summary">
+    <h3>
+      Order summary
+      <span class="count">24 items</span>
+    </h3>
+    <div class="summary-thumbs" id="thumbStrip">
+      <div class="thumb" title="20 oz Vacuum Tumbler">
+        <svg viewBox="0 0 44 44" width="44" height="44" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="tumblerG" x1="0" x2="1"><stop offset="0" stop-color="#FE5000"/><stop offset="1" stop-color="#CC4100"/></linearGradient>
+          </defs>
+          <rect width="44" height="44" fill="#FFF1E5"/>
+          <path d="M16 10 h12 l-1 24 q-5 2 -10 0 z" fill="url(#tumblerG)"/>
+          <ellipse cx="22" cy="11" rx="6" ry="1.6" fill="#fff" opacity="0.4"/>
+          <path d="M28 14 q4 1 4 6 q0 5 -4 6" stroke="#CC4100" stroke-width="1.4" fill="none"/>
+        </svg>
+      </div>
+      <div class="thumb" title="Branded Notebook">
+        <svg viewBox="0 0 44 44" width="44" height="44" xmlns="http://www.w3.org/2000/svg">
+          <rect width="44" height="44" fill="#E8ECF5"/>
+          <rect x="10" y="8" width="22" height="28" rx="1.5" fill="#001542"/>
+          <rect x="10" y="8" width="22" height="28" rx="1.5" fill="none" stroke="#001135" stroke-width="0.5"/>
+          <line x1="14" y1="8" x2="14" y2="36" stroke="#FE5000" stroke-width="1.2"/>
+          <circle cx="22" cy="20" r="3" fill="#FE5000"/>
+          <text x="22" y="22.5" font-size="3.4" font-weight="900" fill="#fff" text-anchor="middle" font-family="Lato">PP</text>
+        </svg>
+      </div>
+      <div class="thumb" title="Cotton Apron">
+        <svg viewBox="0 0 44 44" width="44" height="44" xmlns="http://www.w3.org/2000/svg">
+          <rect width="44" height="44" fill="#F4F4F4"/>
+          <path d="M18 8 q4 1 8 0 l3 8 q-1 1 -3 1 l-1 17 q-3 1 -7 1 t-7 -1 l-1 -17 q-2 0 -3 -1 z" fill="#6C6C6C"/>
+          <path d="M18 8 q-2 1 -4 4 M26 8 q2 1 4 4" stroke="#6C6C6C" stroke-width="1.4" fill="none"/>
+          <rect x="20" y="18" width="4" height="4" fill="#FE5000"/>
+        </svg>
+      </div>
+      <div class="more">+5</div>
+      <button class="summary-toggle" id="itemsToggle">View items</button>
+    </div>
+
+    <!-- In-hands surfaced here too — it influences intent to buy and is visible at the total. -->
+    <div class="summary-inhands">
+      <span class="icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      </span>
+      <div>
+        <span class="label">Needed in-hands</span>
+        <span class="value" id="summaryInhandsDate">Tue, May 26, 2026</span>
+      </div>
+    </div>
+
+    <!-- Artwork status mirror — same prominence as in-hands; flips green when uploaded -->
+    <div class="summary-artwork" id="summaryArtwork">
+      <span class="icon" aria-hidden="true" id="summaryArtworkIcon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      </span>
+      <div>
+        <span class="label" id="summaryArtworkLabel">Artwork</span>
+        <span class="value" id="summaryArtworkValue">Not uploaded yet</span>
+      </div>
+    </div>
+
+    <div class="totals">
+      <div class="line"><span>Subtotal</span><span>$46,686.02</span></div>
+      <div class="line discount">
+        <span class="with-tip">
+          Account discount (10%)
+          <span class="tooltip-wrap" id="discountTip">
+            <button type="button" class="tooltip-btn" id="discountTipBtn" aria-label="About this discount">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+            </button>
+            <span class="tooltip-content" role="tooltip">
+              Your account qualifies for <strong>10% off</strong> on orders over $1,000. Applied automatically based on your account tier — no code needed.
+            </span>
+          </span>
+        </span>
+        <span>−$4,668.60</span>
+      </div>
+      <div class="line"><span>Shipping <small style="color:var(--text-light); font-weight:500;">(FedEx Ground)</small></span><span style="font-weight:600;">FREE</span></div>
+      <div class="line"><span>Tax <small style="color:var(--text-light); font-weight:500;">(IL)</small></span><span>$0.00</span></div>
+      <div class="line grand"><span>Total</span><span id="grandTotal">$42,017.42</span></div>
+    </div>
+
+    <!-- Promo code collapsed [B-CHK019] -->
+    <div class="promo-row">
+      <button type="button" class="promo-toggle" id="promoToggle">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        <span class="chev"></span>
+        Have a promo code?
+      </button>
+      <div class="promo-field" id="promoField">
+        <input type="text" placeholder="Enter code">
+        <button type="button">Apply</button>
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-primary summary-cta" id="placeOrderTop" data-action-label="Place order">
+      <span class="cta-icon" id="ctaIconTop">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </span>
+      <span class="cta-label">Place order — <span class="cta-total">$42,017.42</span></span>
+    </button>
+
+    <div class="trust-icons" aria-hidden="true" title="Trust badges">
+      <svg width="40" height="20" viewBox="0 0 60 30" fill="none"><rect x="1" y="1" width="58" height="28" rx="3" stroke="currentColor"/><text x="30" y="20" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" font-family="Lato">TRUST GUARD</text></svg>
+      <svg width="40" height="20" viewBox="0 0 60 30" fill="none"><rect x="1" y="1" width="58" height="28" rx="3" stroke="currentColor"/><text x="30" y="20" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" font-family="Lato">PCI-DSS</text></svg>
+      <svg width="40" height="20" viewBox="0 0 60 30" fill="none"><rect x="1" y="1" width="58" height="28" rx="3" stroke="currentColor"/><text x="30" y="20" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" font-family="Lato">256-SSL</text></svg>
+    </div>
+
+    <p class="summary-trust">
+      Your information is encrypted and used only to process this order. See our <a href="#">privacy policy</a>.
+    </p>
+  </aside>
+</main>
+
+<script>
+  // ===== Utility =====
+  function $(id) { return document.getElementById(id); }
+  function fmtDate(iso) {
+    if (!iso) return '';
+    var d = new Date(iso + 'T00:00:00');
+    return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  }
+  function fmtDateShort(iso) {
+    if (!iso) return '';
+    var d = new Date(iso + 'T00:00:00');
+    return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  }
+
+  // ===== Address autocomplete + collapsible fields =====
+  // Demo address pool (production: SmartyStreets / Google Places)
+  var DEMO_ADDRESSES = [
+    { line1: '123 Main Street', city: 'Chicago', state: 'IL', zip: '60606' },
+    { line1: '500 Michigan Ave',  city: 'Chicago', state: 'IL', zip: '60611' },
+    { line1: '450 N Park Blvd',   city: 'Chicago', state: 'IL', zip: '60614' },
+    { line1: '1 Apple Park Way',  city: 'Cupertino', state: 'CA', zip: '95014' },
+    { line1: '350 Fifth Avenue',  city: 'New York', state: 'NY', zip: '10118' },
+    { line1: '1600 Pennsylvania Ave NW', city: 'Washington', state: 'DC', zip: '20500' },
+    { line1: '742 Evergreen Terrace', city: 'Springfield', state: 'IL', zip: '62701' },
+    { line1: '221B Baker Street', city: 'Los Angeles', state: 'CA', zip: '90001' },
+    { line1: '1 Infinite Loop', city: 'Cupertino', state: 'CA', zip: '95014' },
+    { line1: '350 Bryant St', city: 'San Francisco', state: 'CA', zip: '94107' }
+  ];
+  // Demo ZIP lookup (production: USPS API)
+  var ZIP_TO_CITYSTATE = {};
+  DEMO_ADDRESSES.forEach(function(a) { ZIP_TO_CITYSTATE[a.zip] = { city: a.city, state: a.state }; });
+  // Add a few more zips for ZIP-only autofill
+  Object.assign(ZIP_TO_CITYSTATE, {
+    '60601': { city: 'Chicago', state: 'IL' }, '60602': { city: 'Chicago', state: 'IL' },
+    '60607': { city: 'Chicago', state: 'IL' }, '90210': { city: 'Beverly Hills', state: 'CA' },
+    '10001': { city: 'New York', state: 'NY' }, '10003': { city: 'New York', state: 'NY' },
+    '02108': { city: 'Boston', state: 'MA' }, '30303': { city: 'Atlanta', state: 'GA' },
+    '78701': { city: 'Austin', state: 'TX' }, '94102': { city: 'San Francisco', state: 'CA' },
+    '98101': { city: 'Seattle', state: 'WA' }, '33101': { city: 'Miami', state: 'FL' }
+  });
+
+  var addrSearch = $('addresssearch');
+  var addrSuggestions = $('addrSuggestions');
+  var addrFieldsWrap = $('addrFieldsWrap');
+  var addrSummary = $('addrSummary');
+  var addrSummaryText = $('addrSummaryText');
+  var addrEditLink = $('addrEditLink');
+  var manualToggle = $('manualToggle');
+
+  function showAddressFields() {
+    addrFieldsWrap.classList.add('open');
+    addrSummary.classList.remove('open');
+  }
+  function showAddressSummary() {
+    var parts = [
+      $('address1').value,
+      $('line2').value ? $('line2').value : '',
+      $('city').value + ', ' + $('state').value + ' ' + $('zip').value
+    ].filter(Boolean);
+    addrSummaryText.textContent = parts.join(' · ');
+    addrSummary.classList.add('open');
+    addrFieldsWrap.classList.remove('open');
+  }
+
+  function fillFromAddress(a) {
+    $('address1').value = a.line1;
+    $('city').value = a.city;
+    $('state').value = a.state;
+    $('zip').value = a.zip;
+    addrSearch.value = a.line1 + ', ' + a.city + ', ' + a.state + ' ' + a.zip;
+    showAddressFields();
+  }
+
+  function renderSuggestions(query) {
+    if (!query || query.length < 2) {
+      addrSuggestions.classList.remove('open');
+      addrSuggestions.innerHTML = '';
+      return;
+    }
+    var q = query.toLowerCase();
+    var matches = DEMO_ADDRESSES.filter(function(a) {
+      return (a.line1 + ' ' + a.city + ' ' + a.state + ' ' + a.zip).toLowerCase().indexOf(q) !== -1;
+    }).slice(0, 6);
+    if (matches.length === 0) { addrSuggestions.classList.remove('open'); return; }
+    addrSuggestions.innerHTML = matches.map(function(a, i) {
+      return '<div class="sugg" data-i="' + i + '">' +
+        '<span class="pin"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-7 8-12a8 8 0 0 0-16 0c0 5 8 12 8 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span>' +
+        '<span class="text"><strong>' + a.line1 + '</strong><small>' + a.city + ', ' + a.state + ' ' + a.zip + '</small></span>' +
+        '</div>';
+    }).join('');
+    addrSuggestions.classList.add('open');
+    addrSuggestions.querySelectorAll('.sugg').forEach(function(el, i) {
+      el.addEventListener('mousedown', function(e) {
+        e.preventDefault();
+        fillFromAddress(matches[i]);
+        addrSuggestions.classList.remove('open');
+      });
+    });
+  }
+  addrSearch.addEventListener('input', function() { renderSuggestions(this.value); });
+  addrSearch.addEventListener('blur', function() {
+    setTimeout(function() { addrSuggestions.classList.remove('open'); }, 150);
+  });
+  manualToggle.addEventListener('click', function() {
+    showAddressFields();
+    setTimeout(function(){ $('address1').focus(); }, 0);
+  });
+  addrEditLink.addEventListener('click', showAddressFields);
+
+  // ===== Address line 2 reveal [B-CHK024] =====
+  $('line2Toggle').addEventListener('click', function() {
+    var wrap = $('line2Wrap');
+    wrap.style.display = 'flex';
+    this.style.display = 'none';
+    setTimeout(function(){ $('line2').focus(); }, 0);
+  });
+
+  // ===== ZIP → City/State auto-fill [B-CHK021] =====
+  // (Demo dict — production: USPS or SmartyStreets API)
+  $('zip').addEventListener('blur', function() {
+    var v = (this.value || '').slice(0, 5);
+    if (ZIP_TO_CITYSTATE[v]) {
+      $('city').value = ZIP_TO_CITYSTATE[v].city;
+      $('state').value = ZIP_TO_CITYSTATE[v].state;
+    }
+  });
+
+  // ===== Billing same-as-shipping accordion [B-CHK020] =====
+  $('billingSame').addEventListener('change', function() {
+    $('billingFields').classList.toggle('open', !this.checked);
+  });
+
+  // ===== Payment tabs — also swaps CTA label/icon for Request a Quote =====
+  var paymentMode = 'cc'; // 'cc' | 'po' | 'quote'
+  function setPaymentMode(mode) {
+    paymentMode = mode;
+    document.querySelectorAll('.pay-tab').forEach(function(x){
+      var active = x.dataset.pane === mode;
+      x.classList.toggle('active', active);
+      x.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    document.querySelectorAll('.pay-pane').forEach(function(x){ x.classList.remove('active'); });
+    $('pane-' + mode).classList.add('active');
+    updateCTA();
+  }
+  document.querySelectorAll('.pay-tab').forEach(function(t) {
+    t.addEventListener('click', function() { setPaymentMode(t.dataset.pane); });
+  });
+
+  // CTA label/icon swap based on payment mode
+  var LOCK_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+  var MAIL_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>';
+  function updateCTA() {
+    var label, icon, total = $('grandTotal').textContent;
+    if (paymentMode === 'quote') {
+      label = 'Request quote — <small style="font-weight:500; opacity:0.85;">no charge</small>';
+      icon = MAIL_ICON;
+    } else {
+      label = 'Place order — <span class="cta-total">' + total + '</span>';
+      icon = LOCK_ICON;
+    }
+    document.querySelectorAll('.cta-label').forEach(function(el){ el.innerHTML = label; });
+    $('ctaIconTop').innerHTML = icon;
+    $('ctaIconBottom').innerHTML = icon;
+  }
+
+  // ===== Credit card number formatting + brand detect [B-CHK032] =====
+  var brandMap = [
+    { re: /^4/, key: 'visa' },
+    { re: /^(5[1-5]|2[2-7])/, key: 'mc' },
+    { re: /^3[47]/, key: 'amex' },
+    { re: /^6(011|5)/, key: 'disc' }
+  ];
+  function detectBrand(num) {
+    for (var i=0; i<brandMap.length; i++) if (brandMap[i].re.test(num)) return brandMap[i].key;
+    return null;
+  }
+  var ccInput = document.getElementById('ccnumber');
+  var ccWrap = document.getElementById('ccWrap');
+  var detected = document.getElementById('detectedBrand');
+  ccInput.addEventListener('input', function(e) {
+    var raw = (e.target.value || '').replace(/\D/g, '').slice(0, 19);
+    var groups = raw.match(/.{1,4}/g);
+    e.target.value = groups ? groups.join(' ') : '';
+    var brand = detectBrand(raw);
+    if (brand) {
+      ccWrap.classList.add('has-brand');
+      detected.textContent = ({visa:'VISA', mc:'MC', amex:'AMEX', disc:'DISC'})[brand];
+      // dim others
+      ['visa','mc','amex','disc'].forEach(function(b) {
+        document.getElementById('brand-' + b).classList.toggle('dim', b !== brand);
+      });
+    } else {
+      ccWrap.classList.remove('has-brand');
+      ['visa','mc','amex','disc'].forEach(function(b) {
+        document.getElementById('brand-' + b).classList.remove('dim');
+      });
+    }
+  });
+
+  // ===== Expiry auto-format =====
+  document.getElementById('ccexp').addEventListener('input', function(e) {
+    var raw = (e.target.value || '').replace(/\D/g, '').slice(0, 4);
+    if (raw.length >= 3) e.target.value = raw.slice(0,2) + '/' + raw.slice(2);
+    else e.target.value = raw;
+  });
+
+  // ===== Shipping option selection (visual) =====
+  function refreshSelected() {
+    document.querySelectorAll('.ship-option').forEach(function(opt){
+      var r = opt.querySelector('input[type="radio"]');
+      opt.classList.toggle('is-selected', r && r.checked);
+    });
+  }
+  document.querySelectorAll('.ship-option input[type="radio"]').forEach(function(r) {
+    r.addEventListener('change', refreshSelected);
+  });
+
+  // ===== In-hands date validation + shipping option meetability =====
+  var inhandsInput = $('inhands');
+  var inhandsFeedback = $('inhandsFeedback');
+  var summaryInhands = $('summaryInhandsDate');
+
+  function showInhandsFeedback(level, msg) {
+    if (!level) { inhandsFeedback.classList.remove('show'); return; }
+    inhandsFeedback.className = 'inhands-feedback show ' + level;
+    inhandsFeedback.innerHTML = msg;
+  }
+
+  function refreshShipping() {
+    var inh = inhandsInput.value;
+    var inhDate = inh ? new Date(inh + 'T00:00:00') : null;
+    var today = new Date(); today.setHours(0,0,0,0);
+
+    // Validate in-hands date
+    if (!inh) {
+      showInhandsFeedback('warning', '⚠ Pick an in-hands date — we\'ll match it against shipping options.');
+    } else if (inhDate < today) {
+      showInhandsFeedback('error', '✗ In-hands date can\'t be in the past. Please pick a future date.');
+    } else {
+      // Compute meetable options
+      var meetable = 0;
+      document.querySelectorAll('.ship-option').forEach(function(opt) {
+        var arrIso = opt.dataset.arrival;
+        var arr = new Date(arrIso + 'T00:00:00');
+        var label = opt.querySelector('[data-arrival-label]');
+        var radio = opt.querySelector('input[type="radio"]');
+        if (arr <= inhDate) {
+          opt.classList.remove('is-disabled');
+          radio.disabled = false;
+          var bufferDays = Math.round((inhDate - arr) / (1000*60*60*24));
+          var bufferText = bufferDays === 0 ? 'arrives on your date' : ('arrives ' + bufferDays + ' day' + (bufferDays>1?'s':'') + ' before');
+          label.innerHTML = '<span class="check">✓</span> Arrives ' + fmtDateShort(arrIso) + ' — ' + bufferText;
+          label.classList.remove('misses');
+          meetable++;
+        } else {
+          opt.classList.add('is-disabled');
+          radio.disabled = true;
+          if (radio.checked) {
+            radio.checked = false;
+            // Pick first meetable
+            var first = document.querySelector('.ship-option:not(.is-disabled) input[type="radio"]');
+            if (first) first.checked = true;
+          }
+          label.innerHTML = 'Arrives ' + fmtDateShort(arrIso) + ' — past your in-hands date';
+          label.classList.add('misses');
+        }
+      });
+      refreshSelected();
+      if (meetable === 0) {
+        showInhandsFeedback('error', '✗ No standard shipping option meets this date. <a href="tel:+15555555555" style="color:inherit; font-weight:700;">Call us</a> about rush options.');
+      } else if (meetable === 1) {
+        showInhandsFeedback('warning', '⚠ Only one option will arrive in time — consider giving yourself a small buffer.');
+      } else {
+        showInhandsFeedback(null);
+      }
+    }
+
+    // Mirror to summary
+    if (inh && inhDate >= today) {
+      summaryInhands.textContent = fmtDate(inh);
+      summaryInhands.classList.remove('empty');
+    } else {
+      summaryInhands.textContent = 'Add an in-hands date';
+      summaryInhands.classList.add('empty');
+    }
+  }
+  inhandsInput.addEventListener('change', refreshShipping);
+  inhandsInput.addEventListener('input', refreshShipping);
+  refreshShipping();
+
+  // ===== Promo code collapse [B-CHK019] =====
+  var promoToggle = document.getElementById('promoToggle');
+  var promoField = document.getElementById('promoField');
+  promoToggle.addEventListener('click', function() {
+    promoToggle.classList.toggle('open');
+    promoField.classList.toggle('open');
+    if (promoField.classList.contains('open')) {
+      setTimeout(function(){ promoField.querySelector('input').focus(); }, 0);
+    }
+  });
+
+  // ===== Validation framework [B-CHK011/012/013/014/015] =====
+  function setError(fieldEl, isError) {
+    fieldEl.classList.toggle('is-invalid', isError);
+    fieldEl.classList.toggle('is-valid', !isError);
+  }
+  function clearState(fieldEl) {
+    fieldEl.classList.remove('is-invalid', 'is-valid');
+  }
+
+  var V = {
+    fullname: function(v) { return v.trim().length >= 2; },
+    email: function(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()); },
+    phone: function(v) { return v.replace(/\D/g, '').length >= 10; },
+    address1: function(v) { return v.trim().length >= 4; },
+    city: function(v) { return v.trim().length >= 2; },
+    state: function(v) { return v.length > 0; },
+    zip: function(v) { return /^\d{5}(-\d{4})?$/.test(v.trim()); },
+    ponumber: function(v) { return v.trim().length > 0; },
+    poapprover: function(v) { return v.trim().length > 0; },
+    // Card validators — Luhn for ccnumber [B-CHK032]
+    ccnumber: function(v) {
+      var n = v.replace(/\D/g, '');
+      if (n.length < 13 || n.length > 19) return false;
+      var sum = 0, alt = false;
+      for (var i = n.length - 1; i >= 0; i--) {
+        var d = parseInt(n.charAt(i), 10);
+        if (alt) { d *= 2; if (d > 9) d -= 9; }
+        sum += d; alt = !alt;
+      }
+      return sum % 10 === 0;
+    },
+    ccexp: function(v) {
+      var m = v.match(/^(\d{2})\/(\d{2})$/);
+      if (!m) return false;
+      var month = +m[1], year = 2000 + +m[2];
+      if (month < 1 || month > 12) return false;
+      var now = new Date();
+      var expEnd = new Date(year, month, 1);
+      return expEnd > now;
+    },
+    cccvv: function(v) { return /^\d{3,4}$/.test(v); },
+    ccname: function(v) { return v.trim().length >= 2; }
+  };
+
+  function validateField(id) {
+    var el = $(id);
+    if (!el || !V[id]) return true;
+    var fieldEl = el.closest('.field');
+    var ok = V[id](el.value);
+    if (!el.value) { clearState(fieldEl); return true; } // empty = neutral, don't fail until submit
+    setError(fieldEl, !ok);
+    return ok;
+  }
+
+  // Wire blur validation across all named validators
+  Object.keys(V).forEach(function(id) {
+    var el = $(id);
+    if (el) el.addEventListener('blur', function() { validateField(id); });
+  });
+
+  function requiredNonCardFields() {
+    var ids = ['fullname','email','phone','address1','city','state','zip'];
+    if (paymentMode === 'po') ids.push('ponumber','poapprover');
+    // Quote mode: no extra required fields beyond contact + shipping
+    return ids;
+  }
+  function requiredCardFields() {
+    if (paymentMode !== 'cc') return [];
+    return ['ccnumber','ccexp','cccvv','ccname'];
+  }
+
+  function runValidation(includeCard) {
+    var allPass = true;
+    var firstFail = null;
+    var ids = requiredNonCardFields();
+    if (includeCard) ids = ids.concat(requiredCardFields());
+    ids.forEach(function(id) {
+      var el = $(id); if (!el) return;
+      var fieldEl = el.closest('.field');
+      // Force a check even on empty (= invalid for required)
+      var ok = V[id] ? V[id](el.value) : el.value.length > 0;
+      setError(fieldEl, !ok);
+      if (!ok && !firstFail) firstFail = el;
+      if (!ok) allPass = false;
+    });
+    return { ok: allPass, firstFail: firstFail };
+  }
+
+  // ===== Place Order — card-fields-last sequencing, disable+spinner =====
+  function bindPlaceOrder(id) {
+    $(id).addEventListener('click', function(e) {
+      // Step 1: validate non-card fields
+      var phase1 = runValidation(false);
+      if (!phase1.ok) {
+        phase1.firstFail.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(function(){ phase1.firstFail.focus(); }, 250);
+        return;
+      }
+      // Step 2: validate card fields (only when in CC mode)
+      var phase2 = runValidation(true);
+      if (!phase2.ok) {
+        phase2.firstFail.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(function(){ phase2.firstFail.focus(); }, 250);
+        return;
+      }
+      // All clear — simulate submission
+      var btn = this;
+      btn.disabled = true;
+      var iconEl = btn.querySelector('.cta-icon');
+      var labelEl = btn.querySelector('.cta-label');
+      var savedIcon = iconEl ? iconEl.innerHTML : '';
+      var savedLabel = labelEl ? labelEl.innerHTML : '';
+      if (iconEl) iconEl.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="9" stroke-opacity="0.25"/><path d="M21 12a9 9 0 0 0-9-9" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="0.9s" repeatCount="indefinite"/></path></svg>';
+      if (labelEl) labelEl.innerHTML = paymentMode === 'quote' ? 'Sending request…' : 'Processing…';
+      // Prototype: revert after 2s
+      setTimeout(function() {
+        btn.disabled = false;
+        if (iconEl) iconEl.innerHTML = savedIcon;
+        if (labelEl) labelEl.innerHTML = savedLabel;
+      }, 2000);
+    });
+  }
+  bindPlaceOrder('placeOrderTop');
+  bindPlaceOrder('placeOrderBottom');
+
+  // ===== Artwork: drag-drop + file input + progress + preview + send-later =====
+  var artBlock = $('artworkBlock');
+  var artFileInput = $('artFileInput');
+  var artTitle = $('artTitle');
+  var artDesc = $('artDesc');
+  var artTimelineNote = $('artTimelineNote');
+  var artUploadBtn = $('artUploadBtn');
+  var artSendLaterBtn = $('artSendLaterBtn');
+  var artIcon = $('artIcon');
+  var uploadProgress = $('uploadProgress');
+  var uploadBar = $('uploadBar');
+  var filePreview = $('filePreview');
+  var fileThumb = $('fileThumb');
+  var fileName = $('fileName');
+  var fileSize = $('fileSize');
+  var replaceFileBtn = $('replaceFileBtn');
+  var sendLaterExplain = $('sendLaterExplain');
+
+  var sumArt = $('summaryArtwork');
+  var sumArtLabel = $('summaryArtworkLabel');
+  var sumArtValue = $('summaryArtworkValue');
+  var sumArtIcon = $('summaryArtworkIcon');
+
+  var ART_STATE = 'none'; // 'none' | 'uploading' | 'uploaded' | 'deferred'
+
+  function fmtSize(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+    return (bytes/1024/1024).toFixed(1) + ' MB';
+  }
+
+  function resetArtwork() {
+    ART_STATE = 'none';
+    artBlock.classList.remove('uploaded');
+    sumArt.classList.remove('uploaded');
+    artTitle.textContent = 'No artwork uploaded yet';
+    artDesc.innerHTML = 'Drag a file here or click <strong>Upload now</strong> — or send it after ordering. We accept PNG, JPG, PDF, AI, EPS, SVG up to 50 MB.';
+    artTimelineNote.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Your in-hands date assumes artwork approved within 24 hours.';
+    artIcon.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>';
+    sumArtLabel.textContent = 'Artwork';
+    sumArtValue.textContent = 'Not uploaded yet';
+    sumArtIcon.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>';
+    artUploadBtn.textContent = '';
+    artUploadBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Upload now';
+    artUploadBtn.style.display = 'inline-flex';
+    artSendLaterBtn.style.display = 'inline-flex';
+    artSendLaterBtn.textContent = "I'll send it later";
+    filePreview.classList.remove('active');
+    sendLaterExplain.classList.remove('show');
+    uploadProgress.classList.remove('active');
+    uploadBar.style.width = '0%';
+  }
+
+  function startUpload(file) {
+    if (file.size > 50 * 1024 * 1024) {
+      alert('File too large. Maximum size is 50 MB.');
+      return;
+    }
+    ART_STATE = 'uploading';
+    sendLaterExplain.classList.remove('show');
+    filePreview.classList.remove('active');
+    uploadProgress.classList.add('active');
+    uploadBar.style.width = '0%';
+    artDesc.textContent = 'Uploading ' + file.name + '…';
+    var pct = 0;
+    var iv = setInterval(function() {
+      pct += 8 + Math.random() * 12;
+      if (pct >= 100) { pct = 100; clearInterval(iv); finishUpload(file); }
+      uploadBar.style.width = pct + '%';
+    }, 80);
+  }
+  function finishUpload(file) {
+    ART_STATE = 'uploaded';
+    setTimeout(function() {
+      uploadProgress.classList.remove('active');
+      uploadBar.style.width = '0%';
+      filePreview.classList.add('active');
+      fileName.textContent = file.name;
+      fileSize.textContent = fmtSize(file.size);
+      // Thumbnail
+      if (file.type && file.type.indexOf('image/') === 0) {
+        var url = URL.createObjectURL(file);
+        fileThumb.innerHTML = '<img src="' + url + '" alt="">';
+      } else {
+        fileThumb.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
+      }
+      // Block visual
+      artBlock.classList.add('uploaded');
+      sumArt.classList.add('uploaded');
+      artTitle.textContent = 'Artwork uploaded';
+      artDesc.innerHTML = '<strong>Ready for our team to proof.</strong> We\'ll email you a mock-up within 1 business hour.';
+      artTimelineNote.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 10 18 20 6"/></svg> Your in-hands date is on track.';
+      artIcon.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 10 18 20 6"/></svg>';
+      sumArtLabel.textContent = 'Artwork ready';
+      sumArtValue.textContent = file.name.length > 24 ? file.name.slice(0, 22) + '…' : file.name;
+      sumArtIcon.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 10 18 20 6"/></svg>';
+      artSendLaterBtn.style.display = 'none';
+      artUploadBtn.style.display = 'none';
+    }, 200);
+  }
+
+  function setDeferred() {
+    ART_STATE = 'deferred';
+    artBlock.classList.remove('uploaded');
+    sumArt.classList.remove('uploaded');
+    artTitle.textContent = 'Artwork will be sent after ordering';
+    artDesc.innerHTML = 'We\'ll email you a secure upload link right after you place your order.';
+    artTimelineNote.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Late uploads can shift your in-hands date.';
+    sumArtValue.textContent = 'Sending after order';
+    artSendLaterBtn.textContent = 'Change my mind';
+    artUploadBtn.style.display = 'inline-flex';
+    sendLaterExplain.classList.add('show');
+    filePreview.classList.remove('active');
+  }
+
+  artUploadBtn.addEventListener('click', function() { artFileInput.click(); });
+  artFileInput.addEventListener('change', function(e) {
+    var f = e.target.files && e.target.files[0]; if (f) startUpload(f);
+  });
+  replaceFileBtn.addEventListener('click', function() { artFileInput.click(); });
+  artSendLaterBtn.addEventListener('click', function() {
+    if (ART_STATE === 'deferred') resetArtwork();
+    else setDeferred();
+  });
+
+  // Drag-drop
+  ['dragenter','dragover'].forEach(function(ev) {
+    artBlock.addEventListener(ev, function(e) { e.preventDefault(); artBlock.classList.add('dragover'); });
+  });
+  ['dragleave','drop'].forEach(function(ev) {
+    artBlock.addEventListener(ev, function(e) { e.preventDefault(); artBlock.classList.remove('dragover'); });
+  });
+  artBlock.addEventListener('drop', function(e) {
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) startUpload(f);
+  });
+
+  // ===== Tooltips / popovers (click to open, click-out to close) =====
+  function bindTooltip(wrapId) {
+    var wrap = $(wrapId); if (!wrap) return;
+    var btn = wrap.querySelector('.tooltip-btn');
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      document.querySelectorAll('.tooltip-wrap.open').forEach(function(w) { if (w !== wrap) w.classList.remove('open'); });
+      wrap.classList.toggle('open');
+    });
+  }
+  bindTooltip('discountTip');
+  bindTooltip('cvvTip');
+  document.addEventListener('click', function() {
+    document.querySelectorAll('.tooltip-wrap.open').forEach(function(w) { w.classList.remove('open'); });
+  });
+
+  // ===== Items toggle (prototype: visual feedback only) =====
+  $('itemsToggle').addEventListener('click', function() {
+    this.textContent = this.textContent === 'View items' ? 'Hide items' : 'View items';
+  });
+</script>
+</body>
+</html>
