@@ -515,19 +515,7 @@
     box-shadow: var(--shadow-cc);
     position: relative;
   }
-  .cc-frame::before {
-    content: '';
-    position: absolute; top: 14px; right: 14px;
-    width: 36px; height: 28px;
-    border-radius: 5px;
-    background: linear-gradient(135deg, #D6B85A, #9F873A);
-    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08);
-  }
-  .cc-frame::after {
-    content: ''; position: absolute; top: 22px; right: 18px;
-    width: 22px; height: 1.5px; background: rgba(0,0,0,0.18);
-    box-shadow: 0 4px 0 rgba(0,0,0,0.18), 0 8px 0 rgba(0,0,0,0.18);
-  }
+  /* Note: gold-chip decoration removed in v4 — security signal now lives in the Secure Transaction trigger */
   .cc-secure-head {
     display: flex; align-items: center; gap: 10px;
     margin-bottom: var(--space-3);
@@ -745,10 +733,15 @@
   .addr-suggestions {
     position: absolute; left: 0; right: 0; top: calc(100% + 4px);
     background: #fff; border: 1px solid var(--border-strong);
-    border-radius: var(--radius); box-shadow: var(--shadow-card);
-    z-index: 10; max-height: 280px; overflow-y: auto;
+    border-radius: var(--radius); box-shadow: 0 8px 24px rgba(0,21,66,0.15);
+    z-index: 50; max-height: 320px; overflow-y: auto;
     display: none;
   }
+  .address-search { position: relative; z-index: auto; }
+  .address-search .input-wrap { position: relative; z-index: 50; }
+  /* Lift the section above following sections while a suggestions dropdown is open */
+  .section { position: relative; z-index: 1; }
+  .section.suggestions-open { z-index: 100; }
   .addr-suggestions.open { display: block; }
   .addr-suggestions .sugg {
     padding: 10px 14px; cursor: pointer; font-size: 14px;
@@ -1043,6 +1036,202 @@
     display: inline-flex; align-items: center; gap: 6px;
   }
 
+  /* ===== Saved address rows in the suggestions list ===== */
+  .addr-suggestions .group-label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--text-muted); font-weight: 700;
+    padding: 8px 14px 4px;
+    background: var(--bg-tint);
+    border-bottom: 1px solid var(--border);
+  }
+  .addr-suggestions .sugg.saved .pin {
+    color: var(--orange-primary);
+  }
+  .addr-suggestions .sugg .saved-badge {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.04em;
+    color: var(--orange-primary); background: #FFE9D9;
+    padding: 2px 6px; border-radius: 3px;
+    text-transform: uppercase; margin-left: auto;
+    flex-shrink: 0;
+  }
+  .addr-suggestions .manage-row {
+    padding: 10px 14px; font-size: 12px;
+    color: var(--text-muted); border-top: 1px solid var(--border);
+    background: var(--bg-tint);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .addr-suggestions .manage-row a {
+    color: var(--navy-primary); font-weight: 600;
+    text-decoration: underline; text-underline-offset: 3px;
+  }
+
+  /* ===== Hint/error swap — same slot, no vertical bloat ===== */
+  .field.is-invalid .help { display: none; }
+  .field .error-msg { margin-top: -2px; }
+
+  /* ===== Address manual toggle — two-way ===== */
+  .addr-fields-wrap .close-fields {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: none; border: 0; padding: 0;
+    color: var(--text-muted); font-size: 12px;
+    cursor: pointer;
+    margin-bottom: var(--space-3);
+  }
+  .addr-fields-wrap .close-fields:hover { color: var(--navy-primary); }
+
+  /* Save address checkbox at bottom of fields */
+  .save-address-row {
+    margin-top: var(--space-3);
+    padding: 12px 14px;
+    background: var(--bg-tint);
+    border-radius: var(--radius);
+    border: 1px dashed var(--border);
+  }
+  .save-address-row .checkbox { font-size: 13px; }
+  .save-address-row .save-name {
+    margin-top: 10px;
+    display: none;
+  }
+  .save-address-row.named .save-name { display: block; }
+
+  /* ===== Shipping options — badges ===== */
+  .ship-option .ship-name .badge.popular {
+    background: var(--success);
+  }
+  .ship-option .ship-name .badge.fastest {
+    background: var(--navy-primary);
+  }
+  .ship-option .ship-arrival .secondary {
+    color: var(--text-muted); margin-left: 6px;
+  }
+
+  /* ===== Delivery date — compact optional toggle ===== */
+  .inhands-toggle-row {
+    display: flex; align-items: center; gap: var(--space-3);
+    padding: 12px 14px;
+    background: var(--bg-tint);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    margin-bottom: var(--space-3);
+  }
+  .inhands-toggle-row .icon { color: var(--orange-primary); flex-shrink: 0; }
+  .inhands-toggle-row .label-text {
+    font-size: 14px; color: var(--text-dark);
+    flex: 1;
+  }
+  .inhands-toggle-row .label-text strong { color: var(--text-dark); }
+  .inhands-toggle-row .add-link {
+    background: none; border: 0; padding: 6px 12px;
+    color: var(--navy-primary); font-weight: 700; font-size: 13px;
+    cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+  }
+  .inhands-toggle-row .add-link:hover { color: var(--orange-primary); }
+  .inhands-toggle-row input[type="date"] {
+    max-width: 180px; padding: 8px 10px;
+    font-size: 13px;
+  }
+  .inhands-toggle-row .clear-link {
+    background: none; border: 0; padding: 0;
+    color: var(--text-muted); font-size: 12px;
+    cursor: pointer; text-decoration: underline;
+  }
+
+  /* Pre-options disclaimer — set expectations before the choice */
+  .delivery-prenote {
+    margin-bottom: var(--space-3);
+    padding: 10px 14px;
+    background: var(--bg-tint);
+    border-left: 3px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.55;
+  }
+  .delivery-prenote strong { color: var(--text-dark); }
+
+  /* ===== Real card brand SVGs inside input ===== */
+  .cc-input-wrap .brand-mark {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    width: 38px; height: 24px;
+    border-radius: 3px;
+    background: #fff;
+    border: 1px solid var(--border);
+    display: none;
+    overflow: hidden;
+  }
+  .cc-input-wrap .brand-mark.active { display: block; }
+  .cc-input-wrap .brand-mark svg { width: 100%; height: 100%; display: block; }
+  .cc-input-wrap input { padding-right: 60px; }
+
+  /* ===== Secure Transaction banner + Trust Guard modal (copied from admin checkout) ===== */
+  .secure-trigger {
+    background: none; border: 0; padding: 0;
+    display: inline-flex; align-items: center; gap: 6px;
+    color: #0066C0; font-weight: 500; font-size: 14px;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .secure-trigger:hover { text-decoration: underline; }
+  .secure-trigger .lock-icon {
+    width: 14px; height: 14px;
+    color: var(--success);
+  }
+
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(0,21,66,0.45);
+    z-index: 1040;
+    display: none;
+    align-items: center; justify-content: center;
+    animation: fadeIn 0.15s ease;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 16px 48px rgba(0,0,0,0.2);
+    max-width: 380px; width: calc(100% - 32px);
+    padding: 24px;
+    text-align: center;
+    position: relative;
+  }
+  .modal-card .modal-close {
+    position: absolute; top: 12px; right: 12px;
+    background: none; border: 0; padding: 6px;
+    color: var(--text-muted); cursor: pointer;
+    line-height: 0;
+  }
+  .modal-card .modal-close:hover { color: var(--text-dark); }
+  .modal-card h3 {
+    font-size: 15px; font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 16px;
+  }
+  .modal-card .seal {
+    width: 80px; height: 80px;
+    margin: 0 auto 14px;
+    display: grid; place-items: center;
+    color: var(--success);
+  }
+  .modal-card p {
+    font-size: 13px; color: var(--text-body);
+    line-height: 1.55; margin: 0 0 16px;
+  }
+  .modal-card .cert-link {
+    display: inline-block;
+    padding: 8px 16px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    color: var(--text-dark); font-weight: 600; font-size: 13px;
+    text-decoration: none;
+  }
+  .modal-card .cert-link:hover { border-color: var(--navy-primary); color: var(--navy-primary); }
+
+  .summary-secure-row {
+    text-align: center;
+    padding-top: 8px;
+  }
+
   /* Small screens — keep but minimal */
   @media (max-width: 1024px) {
     .checkout { grid-template-columns: 1fr; }
@@ -1146,10 +1335,10 @@
             <span class="lead-icon" aria-hidden="true">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
             </span>
-            <input id="addresssearch" type="text" placeholder="Start typing your address — we'll fill in the details" autocomplete="off">
+            <input id="addresssearch" type="text" placeholder="Start typing your address or pick a saved one…" autocomplete="off" data-addr-role="ship">
             <div class="addr-suggestions" id="addrSuggestions" role="listbox"></div>
           </div>
-          <button type="button" class="toggle-link addr-manual-toggle" id="manualToggle">
+          <button type="button" class="toggle-link addr-manual-toggle" id="manualToggle" data-state="closed">
             Or enter address manually
           </button>
         </div>
@@ -1166,6 +1355,10 @@
 
       <!-- Structured fields — hidden by default; expanded after autocomplete or manual toggle -->
       <div class="addr-fields-wrap" id="addrFieldsWrap">
+        <button type="button" class="close-fields" id="closeFieldsBtn">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+          Hide details
+        </button>
         <div class="row">
           <div class="field">
             <label for="address1">Street address <span class="req">*</span></label>
@@ -1181,20 +1374,14 @@
 
         <div class="row zip-grid">
           <div class="field">
-            <label for="zip">ZIP <span class="req">*</span></label>
-            <input id="zip" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="10" placeholder="60606">
-            <span class="help">City &amp; state will fill automatically.</span>
-            <span class="error-msg">Please enter a valid 5-digit ZIP code.</span>
-          </div>
-          <div class="field">
             <label for="city">City <span class="req">*</span></label>
-            <input id="city" type="text" autocomplete="address-level2" placeholder="—" required>
+            <input id="city" type="text" autocomplete="address-level2" placeholder="Chicago" required>
             <span class="error-msg">Please enter a city.</span>
           </div>
           <div class="field">
             <label for="state">State <span class="req">*</span></label>
             <select id="state" autocomplete="address-level1" required>
-              <option value="">—</option>
+              <option value="">Select…</option>
               <option value="AL">AL — Alabama</option><option value="AK">AK — Alaska</option><option value="AZ">AZ — Arizona</option>
               <option value="AR">AR — Arkansas</option><option value="CA">CA — California</option><option value="CO">CO — Colorado</option>
               <option value="CT">CT — Connecticut</option><option value="DE">DE — Delaware</option><option value="FL">FL — Florida</option>
@@ -1215,6 +1402,29 @@
             </select>
             <span class="error-msg">Please select a state.</span>
           </div>
+          <div class="field">
+            <label for="zip">ZIP <span class="req">*</span></label>
+            <input id="zip" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="10" placeholder="60606">
+            <span class="help">Auto-fills city &amp; state.</span>
+            <span class="error-msg">Enter a valid 5-digit ZIP.</span>
+          </div>
+        </div>
+
+        <!-- Save this address for future orders (prototype-visual) -->
+        <div class="save-address-row" id="saveAddrRow">
+          <label class="checkbox">
+            <input type="checkbox" id="saveAddrCheck">
+            <span class="box">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 10 18 20 6"/></svg>
+            </span>
+            <span>Save this address for future orders</span>
+          </label>
+          <div class="save-name">
+            <div class="field" style="margin-top: 10px;">
+              <label for="saveAddrName">Label this address <span class="opt">— optional</span></label>
+              <input id="saveAddrName" type="text" placeholder="e.g. Headquarters, Warehouse 2, Trade Show Booth">
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1228,42 +1438,78 @@
         </label>
       </div>
 
-      <!-- Billing fields — slide down when "billing same" is unchecked -->
+      <!-- Billing fields — slide down when "billing same" is unchecked. Same pattern as shipping address. -->
       <div class="billing-fields" id="billingFields">
         <h4>Billing address</h4>
+
         <div class="row">
-          <div class="field">
-            <label for="bill_address1">Street address <span class="req">*</span></label>
-            <input id="bill_address1" type="text" autocomplete="billing address-line1" placeholder="123 Main Street">
+          <div class="field address-search">
+            <label for="billsearch">Address <span class="req">*</span></label>
+            <div class="input-wrap has-lead-icon">
+              <span class="lead-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+              </span>
+              <input id="billsearch" type="text" placeholder="Start typing or pick a saved one…" autocomplete="off" data-addr-role="bill">
+              <div class="addr-suggestions" id="billSuggestions" role="listbox"></div>
+            </div>
+            <button type="button" class="toggle-link addr-manual-toggle" id="billManualToggle" data-state="closed">
+              Or enter address manually
+            </button>
           </div>
         </div>
-        <div class="row zip-grid">
-          <div class="field">
-            <label for="bill_zip">ZIP <span class="req">*</span></label>
-            <input id="bill_zip" type="text" inputmode="numeric" autocomplete="billing postal-code" maxlength="10">
+
+        <div class="addr-summary" id="billSummary">
+          <span class="icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 10 18 20 6"/></svg>
+          </span>
+          <span class="addr-text" id="billSummaryText"></span>
+          <button type="button" class="edit-link" id="billEditLink">Edit details</button>
+        </div>
+
+        <div class="addr-fields-wrap" id="billFieldsWrap">
+          <button type="button" class="close-fields" id="billCloseFieldsBtn">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+            Hide details
+          </button>
+          <div class="row">
+            <div class="field">
+              <label for="bill_address1">Street address <span class="req">*</span></label>
+              <input id="bill_address1" type="text" autocomplete="billing address-line1" placeholder="123 Main Street">
+            </div>
           </div>
-          <div class="field">
-            <label for="bill_city">City <span class="req">*</span></label>
-            <input id="bill_city" type="text" autocomplete="billing address-level2">
-          </div>
-          <div class="field">
-            <label for="bill_state">State <span class="req">*</span></label>
-            <select id="bill_state" autocomplete="billing address-level1">
-              <option value="">—</option>
-              <option value="AL">AL</option><option value="AK">AK</option><option value="AZ">AZ</option><option value="AR">AR</option>
-              <option value="CA">CA</option><option value="CO">CO</option><option value="CT">CT</option><option value="DE">DE</option>
-              <option value="FL">FL</option><option value="GA">GA</option><option value="HI">HI</option><option value="ID">ID</option>
-              <option value="IL">IL</option><option value="IN">IN</option><option value="IA">IA</option><option value="KS">KS</option>
-              <option value="KY">KY</option><option value="LA">LA</option><option value="ME">ME</option><option value="MD">MD</option>
-              <option value="MA">MA</option><option value="MI">MI</option><option value="MN">MN</option><option value="MS">MS</option>
-              <option value="MO">MO</option><option value="MT">MT</option><option value="NE">NE</option><option value="NV">NV</option>
-              <option value="NH">NH</option><option value="NJ">NJ</option><option value="NM">NM</option><option value="NY">NY</option>
-              <option value="NC">NC</option><option value="ND">ND</option><option value="OH">OH</option><option value="OK">OK</option>
-              <option value="OR">OR</option><option value="PA">PA</option><option value="RI">RI</option><option value="SC">SC</option>
-              <option value="SD">SD</option><option value="TN">TN</option><option value="TX">TX</option><option value="UT">UT</option>
-              <option value="VT">VT</option><option value="VA">VA</option><option value="WA">WA</option><option value="WV">WV</option>
-              <option value="WI">WI</option><option value="WY">WY</option>
-            </select>
+          <div class="row zip-grid">
+            <div class="field">
+              <label for="bill_city">City <span class="req">*</span></label>
+              <input id="bill_city" type="text" autocomplete="billing address-level2" placeholder="Chicago">
+            </div>
+            <div class="field">
+              <label for="bill_state">State <span class="req">*</span></label>
+              <select id="bill_state" autocomplete="billing address-level1">
+                <option value="">Select…</option>
+                <option value="AL">AL — Alabama</option><option value="AK">AK — Alaska</option><option value="AZ">AZ — Arizona</option>
+                <option value="AR">AR — Arkansas</option><option value="CA">CA — California</option><option value="CO">CO — Colorado</option>
+                <option value="CT">CT — Connecticut</option><option value="DE">DE — Delaware</option><option value="FL">FL — Florida</option>
+                <option value="GA">GA — Georgia</option><option value="HI">HI — Hawaii</option><option value="ID">ID — Idaho</option>
+                <option value="IL">IL — Illinois</option><option value="IN">IN — Indiana</option><option value="IA">IA — Iowa</option>
+                <option value="KS">KS — Kansas</option><option value="KY">KY — Kentucky</option><option value="LA">LA — Louisiana</option>
+                <option value="ME">ME — Maine</option><option value="MD">MD — Maryland</option><option value="MA">MA — Massachusetts</option>
+                <option value="MI">MI — Michigan</option><option value="MN">MN — Minnesota</option><option value="MS">MS — Mississippi</option>
+                <option value="MO">MO — Missouri</option><option value="MT">MT — Montana</option><option value="NE">NE — Nebraska</option>
+                <option value="NV">NV — Nevada</option><option value="NH">NH — New Hampshire</option><option value="NJ">NJ — New Jersey</option>
+                <option value="NM">NM — New Mexico</option><option value="NY">NY — New York</option><option value="NC">NC — North Carolina</option>
+                <option value="ND">ND — North Dakota</option><option value="OH">OH — Ohio</option><option value="OK">OK — Oklahoma</option>
+                <option value="OR">OR — Oregon</option><option value="PA">PA — Pennsylvania</option><option value="RI">RI — Rhode Island</option>
+                <option value="SC">SC — South Carolina</option><option value="SD">SD — South Dakota</option><option value="TN">TN — Tennessee</option>
+                <option value="TX">TX — Texas</option><option value="UT">UT — Utah</option><option value="VT">VT — Vermont</option>
+                <option value="VA">VA — Virginia</option><option value="WA">WA — Washington</option><option value="WV">WV — West Virginia</option>
+                <option value="WI">WI — Wisconsin</option><option value="WY">WY — Wyoming</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="bill_zip">ZIP <span class="req">*</span></label>
+              <input id="bill_zip" type="text" inputmode="numeric" autocomplete="billing postal-code" maxlength="10" placeholder="60606">
+              <span class="help">Auto-fills city &amp; state.</span>
+            </div>
           </div>
         </div>
       </div>
@@ -1277,34 +1523,35 @@
         <h2 class="section-title" id="s3">Delivery</h2>
       </div>
 
-      <div class="inhands-block">
-        <div>
-          <span class="inhands-label">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-            Event-driven order
-          </span>
-          <h4>When do you need this in-hands?</h4>
-          <p>We'll match shipping options against your date and flag any that won't arrive in time.</p>
-        </div>
-        <div class="field">
-          <label for="inhands" style="visibility:hidden; height:0; margin:0;">In-hands date</label>
-          <input id="inhands" type="date" value="2026-05-26" min="2026-05-21">
-        </div>
-        <div class="inhands-feedback" id="inhandsFeedback" role="status"></div>
+      <!-- Compact optional in-hands toggle — collapsed by default -->
+      <div class="inhands-toggle-row" id="inhandsRow">
+        <span class="icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        </span>
+        <span class="label-text" id="inhandsLabel"><strong>Need this by a specific date?</strong> We'll flag any options that won't arrive in time.</span>
+        <button type="button" class="add-link" id="inhandsAddBtn">Add in-hands date</button>
+        <input id="inhands" type="date" min="2026-05-21" style="display:none;">
+        <button type="button" class="clear-link" id="inhandsClearBtn" style="display:none;">Remove</button>
+      </div>
+      <div class="inhands-feedback" id="inhandsFeedback" role="status"></div>
+
+      <!-- Set expectations BEFORE the options choice -->
+      <div class="delivery-prenote">
+        <strong>Heads up:</strong> arrival dates assume the order is placed today and artwork is approved within 24 hours of our proof. PromotionPros isn't responsible for carrier delays.
       </div>
 
       <div class="delivery-list" role="radiogroup" aria-label="Shipping method">
-        <label class="ship-option is-selected" data-arrival="2026-05-26" data-name="FedEx Ground">
+        <label class="ship-option is-selected" data-arrival="2026-05-26" data-days="5" data-name="FedEx Ground">
           <input type="radio" name="shipping" value="ground" checked>
           <span class="radio"></span>
           <span>
-            <span class="ship-name">FedEx Ground <span class="badge">Cheapest</span></span>
+            <span class="ship-name">FedEx Ground <span class="badge popular">Most popular</span></span>
             <span class="ship-arrival" data-arrival-label></span>
           </span>
           <span class="ship-price free">FREE</span>
         </label>
 
-        <label class="ship-option" data-arrival="2026-05-22" data-name="FedEx 2-Day Air">
+        <label class="ship-option" data-arrival="2026-05-22" data-days="2" data-name="FedEx 2-Day Air">
           <input type="radio" name="shipping" value="2day">
           <span class="radio"></span>
           <span>
@@ -1314,17 +1561,17 @@
           <span class="ship-price">$89.40</span>
         </label>
 
-        <label class="ship-option" data-arrival="2026-05-21" data-name="FedEx Overnight">
+        <label class="ship-option" data-arrival="2026-05-21" data-days="1" data-name="FedEx Overnight">
           <input type="radio" name="shipping" value="overnight">
           <span class="radio"></span>
           <span>
-            <span class="ship-name">FedEx Overnight</span>
+            <span class="ship-name">FedEx Overnight <span class="badge fastest">Fastest</span></span>
             <span class="ship-arrival" data-arrival-label></span>
           </span>
           <span class="ship-price">$214.20</span>
         </label>
 
-        <label class="ship-option" data-arrival="2026-05-28" data-name="FedEx Economy">
+        <label class="ship-option" data-arrival="2026-05-28" data-days="7" data-name="FedEx Economy">
           <input type="radio" name="shipping" value="economy">
           <span class="radio"></span>
           <span>
@@ -1333,21 +1580,6 @@
           </span>
           <span class="ship-price">$0.00</span>
         </label>
-      </div>
-
-      <div class="delivery-disclaimer">
-        <div class="row-line">
-          <span class="marker" aria-hidden="true">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
-          </span>
-          <span><strong>Arrival dates assume</strong> the order is placed today and artwork is approved within 24 hours of our proof being sent.</span>
-        </div>
-        <div class="row-line">
-          <span class="marker" aria-hidden="true">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h13l5 5v5h-3"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
-          </span>
-          <span>PromotionPros is not responsible for delays caused by the shipping carrier. Carrier ETAs are estimates and not guaranteed.</span>
-        </div>
       </div>
     </section>
 
@@ -1376,15 +1608,13 @@
       <!-- Credit Card pane -->
       <div class="pay-pane active" id="pane-cc" role="tabpanel">
         <div class="cc-frame">
-          <div class="cc-secure-head">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            <span>Encrypted &amp; PCI-DSS compliant</span>
-            <div class="cc-brands" aria-label="Accepted cards">
-              <span class="cc-brand visa" id="brand-visa">VISA</span>
-              <span class="cc-brand mc" id="brand-mc">MC</span>
-              <span class="cc-brand amex" id="brand-amex">AMEX</span>
-              <span class="cc-brand disc" id="brand-disc">DISC</span>
-            </div>
+          <div class="cc-secure-head" style="margin-bottom: var(--space-3); text-transform: none; letter-spacing: 0;">
+            <button type="button" class="secure-trigger" data-modal-open="trustModal">
+              <span class="lock-icon" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1l9 4v6c0 5.5-3.8 10.7-9 12-5.2-1.3-9-6.5-9-12V5l9-4z"/><path d="M9.5 12.5l2 2 4-4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+              </span>
+              <span>Secure Transaction</span>
+            </button>
           </div>
 
           <div class="row" style="margin-bottom: 14px;">
@@ -1392,7 +1622,7 @@
               <label for="ccnumber">Card number <span class="req">*</span></label>
               <div class="cc-input-wrap" id="ccWrap">
                 <input id="ccnumber" type="text" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456" maxlength="23">
-                <span class="detected-brand" id="detectedBrand">VISA</span>
+                <span class="brand-mark" id="brandMark" aria-hidden="true"></span>
               </div>
               <span class="error-msg">Card number doesn't match a known card type — please double-check.</span>
             </div>
@@ -1498,12 +1728,12 @@
       </div>
     </section>
 
-    <!-- 5. ARTWORK — surface upload status during checkout; affects timeline (24h proof approval) -->
+    <!-- 5. ARTWORK — expected step; surface upload status. Tied to 24h proof window. -->
     <section class="section" aria-labelledby="s5">
       <div class="section-head">
         <span class="section-num">5</span>
         <h2 class="section-title" id="s5">Artwork</h2>
-        <span class="section-hint">Affects your in-hands date</span>
+        <span class="section-hint">We'll proof your design within 24 hours of receiving it</span>
       </div>
 
       <div class="artwork-block" id="artworkBlock">
@@ -1512,7 +1742,7 @@
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         </div>
         <div class="art-body">
-          <h4 id="artTitle">No artwork uploaded yet</h4>
+          <h4 id="artTitle">Add your artwork</h4>
           <p id="artDesc">Drag a file here or click <strong>Upload now</strong> — or send it after ordering. We accept PNG, JPG, PDF, AI, EPS, SVG up to 50 MB.</p>
           <span class="timeline-note" id="artTimelineNote">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
@@ -1552,12 +1782,12 @@
       </div>
     </section>
 
-    <!-- 6. ORDER DETAILS (B2B) -->
+    <!-- 6. NOTES (was "Order details" — renamed; clearly optional) -->
     <section class="section" aria-labelledby="s6">
       <div class="section-head">
         <span class="section-num">6</span>
-        <h2 class="section-title" id="s6">Order details</h2>
-        <span class="section-hint">Optional notes for our production team</span>
+        <h2 class="section-title" id="s6">Notes</h2>
+        <span class="section-hint"><strong>Optional</strong> — anything our production team should know</span>
       </div>
       <div class="row">
         <div class="field">
@@ -1640,10 +1870,18 @@
       <span class="icon" aria-hidden="true" id="summaryArtworkIcon">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
       </span>
-      <div>
-        <span class="label" id="summaryArtworkLabel">Artwork</span>
-        <span class="value" id="summaryArtworkValue">Not uploaded yet</span>
+      <div style="flex:1;">
+        <span class="label" id="summaryArtworkLabel">Artwork needed</span>
+        <span class="value" id="summaryArtworkValue">Upload now or after order</span>
       </div>
+      <span class="tooltip-wrap" id="artworkTip">
+        <button type="button" class="tooltip-btn" aria-label="About artwork timing">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        </button>
+        <span class="tooltip-content" role="tooltip">
+          Upload your artwork now or send it after ordering — either way, we'll review it and email you a digital proof within <strong>24 hours</strong>. Late uploads can shift your in-hands date by 1–2 business days.
+        </span>
+      </span>
     </div>
 
     <div class="totals">
@@ -1687,10 +1925,13 @@
       <span class="cta-label">Place order — <span class="cta-total">$42,017.42</span></span>
     </button>
 
-    <div class="trust-icons" aria-hidden="true" title="Trust badges">
-      <svg width="40" height="20" viewBox="0 0 60 30" fill="none"><rect x="1" y="1" width="58" height="28" rx="3" stroke="currentColor"/><text x="30" y="20" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" font-family="Lato">TRUST GUARD</text></svg>
-      <svg width="40" height="20" viewBox="0 0 60 30" fill="none"><rect x="1" y="1" width="58" height="28" rx="3" stroke="currentColor"/><text x="30" y="20" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" font-family="Lato">PCI-DSS</text></svg>
-      <svg width="40" height="20" viewBox="0 0 60 30" fill="none"><rect x="1" y="1" width="58" height="28" rx="3" stroke="currentColor"/><text x="30" y="20" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" font-family="Lato">256-SSL</text></svg>
+    <div class="summary-secure-row">
+      <button type="button" class="secure-trigger" data-modal-open="trustModal">
+        <span class="lock-icon" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1l9 4v6c0 5.5-3.8 10.7-9 12-5.2-1.3-9-6.5-9-12V5l9-4z"/><path d="M9.5 12.5l2 2 4-4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+        </span>
+        <span>Secure Transaction</span>
+      </button>
     </div>
 
     <p class="summary-trust">
@@ -1698,6 +1939,25 @@
     </p>
   </aside>
 </main>
+
+<!-- Trust Guard modal — content mirrors admin.promotionpros.com/onepagecheckout Secure-Transaction popup -->
+<div class="modal-backdrop" id="trustModal" role="dialog" aria-modal="true" aria-labelledby="trustModalTitle">
+  <div class="modal-card">
+    <button type="button" class="modal-close" data-modal-close aria-label="Close">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <h3 id="trustModalTitle">Secure Transaction</h3>
+    <div class="seal" aria-hidden="true">
+      <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+        <circle cx="40" cy="40" r="36" fill="#E8F5EA"/>
+        <path d="M40 12l24 10v16c0 14-10 27-24 30-14-3-24-16-24-30V22l24-10z" fill="#2B7A3B"/>
+        <path d="M28 40l8 8 16-16" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </svg>
+    </div>
+    <p>Your payment is protected by <strong>256-bit SSL encryption</strong>. PromotionPros.com is certified and verified by Trust Guard.</p>
+    <a href="https://app.trustguard.com/certificate/promotionpros.com" target="_blank" rel="noopener noreferrer" class="cert-link">View certificate</a>
+  </div>
+</div>
 
 <script>
   // ===== Utility =====
@@ -1713,8 +1973,14 @@
     return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   }
 
-  // ===== Address autocomplete + collapsible fields =====
-  // Demo address pool (production: SmartyStreets / Google Places)
+  // ===== Address autocomplete + collapsible fields + saved addresses =====
+  // Demo saved addresses — pre-seeded so prototype shows the pattern
+  var SAVED_ADDRESSES = [
+    { id: 's1', label: 'Acme HQ', line1: '500 W Madison St', city: 'Chicago', state: 'IL', zip: '60661' },
+    { id: 's2', label: 'Acme Warehouse', line1: '1240 Industrial Pkwy', city: 'Naperville', state: 'IL', zip: '60563' },
+    { id: 's3', label: 'Trade Show Booth — Las Vegas', line1: '3150 Paradise Rd', city: 'Las Vegas', state: 'NV', zip: '89109' }
+  ];
+  // Demo address pool for fresh autocomplete (production: SmartyStreets / Google Places)
   var DEMO_ADDRESSES = [
     { line1: '123 Main Street', city: 'Chicago', state: 'IL', zip: '60606' },
     { line1: '500 Michigan Ave',  city: 'Chicago', state: 'IL', zip: '60611' },
@@ -1724,13 +1990,11 @@
     { line1: '1600 Pennsylvania Ave NW', city: 'Washington', state: 'DC', zip: '20500' },
     { line1: '742 Evergreen Terrace', city: 'Springfield', state: 'IL', zip: '62701' },
     { line1: '221B Baker Street', city: 'Los Angeles', state: 'CA', zip: '90001' },
-    { line1: '1 Infinite Loop', city: 'Cupertino', state: 'CA', zip: '95014' },
     { line1: '350 Bryant St', city: 'San Francisco', state: 'CA', zip: '94107' }
   ];
   // Demo ZIP lookup (production: USPS API)
   var ZIP_TO_CITYSTATE = {};
-  DEMO_ADDRESSES.forEach(function(a) { ZIP_TO_CITYSTATE[a.zip] = { city: a.city, state: a.state }; });
-  // Add a few more zips for ZIP-only autofill
+  DEMO_ADDRESSES.concat(SAVED_ADDRESSES).forEach(function(a) { ZIP_TO_CITYSTATE[a.zip] = { city: a.city, state: a.state }; });
   Object.assign(ZIP_TO_CITYSTATE, {
     '60601': { city: 'Chicago', state: 'IL' }, '60602': { city: 'Chicago', state: 'IL' },
     '60607': { city: 'Chicago', state: 'IL' }, '90210': { city: 'Beverly Hills', state: 'CA' },
@@ -1740,73 +2004,157 @@
     '98101': { city: 'Seattle', state: 'WA' }, '33101': { city: 'Miami', state: 'FL' }
   });
 
-  var addrSearch = $('addresssearch');
-  var addrSuggestions = $('addrSuggestions');
-  var addrFieldsWrap = $('addrFieldsWrap');
-  var addrSummary = $('addrSummary');
-  var addrSummaryText = $('addrSummaryText');
-  var addrEditLink = $('addrEditLink');
-  var manualToggle = $('manualToggle');
+  // Generic factory — instantiate the same address pattern for shipping AND billing
+  function createAddressController(opts) {
+    var search = $(opts.searchId);
+    var suggestions = $(opts.suggestionsId);
+    var fieldsWrap = $(opts.fieldsWrapId);
+    var summary = $(opts.summaryId);
+    var summaryText = $(opts.summaryTextId);
+    var editLink = $(opts.editLinkId);
+    var manualBtn = $(opts.manualToggleId);
+    var closeFieldsBtn = $(opts.closeFieldsBtnId);
+    var f = opts.fieldIds; // { line1, line2, city, state, zip }
 
-  function showAddressFields() {
-    addrFieldsWrap.classList.add('open');
-    addrSummary.classList.remove('open');
-  }
-  function showAddressSummary() {
-    var parts = [
-      $('address1').value,
-      $('line2').value ? $('line2').value : '',
-      $('city').value + ', ' + $('state').value + ' ' + $('zip').value
-    ].filter(Boolean);
-    addrSummaryText.textContent = parts.join(' · ');
-    addrSummary.classList.add('open');
-    addrFieldsWrap.classList.remove('open');
-  }
-
-  function fillFromAddress(a) {
-    $('address1').value = a.line1;
-    $('city').value = a.city;
-    $('state').value = a.state;
-    $('zip').value = a.zip;
-    addrSearch.value = a.line1 + ', ' + a.city + ', ' + a.state + ' ' + a.zip;
-    showAddressFields();
-  }
-
-  function renderSuggestions(query) {
-    if (!query || query.length < 2) {
-      addrSuggestions.classList.remove('open');
-      addrSuggestions.innerHTML = '';
-      return;
+    function showFields() {
+      fieldsWrap.classList.add('open');
+      summary.classList.remove('open');
+      manualBtn.dataset.state = 'open';
+      manualBtn.textContent = 'Hide manual entry';
     }
-    var q = query.toLowerCase();
-    var matches = DEMO_ADDRESSES.filter(function(a) {
-      return (a.line1 + ' ' + a.city + ' ' + a.state + ' ' + a.zip).toLowerCase().indexOf(q) !== -1;
-    }).slice(0, 6);
-    if (matches.length === 0) { addrSuggestions.classList.remove('open'); return; }
-    addrSuggestions.innerHTML = matches.map(function(a, i) {
-      return '<div class="sugg" data-i="' + i + '">' +
-        '<span class="pin"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-7 8-12a8 8 0 0 0-16 0c0 5 8 12 8 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span>' +
-        '<span class="text"><strong>' + a.line1 + '</strong><small>' + a.city + ', ' + a.state + ' ' + a.zip + '</small></span>' +
-        '</div>';
-    }).join('');
-    addrSuggestions.classList.add('open');
-    addrSuggestions.querySelectorAll('.sugg').forEach(function(el, i) {
-      el.addEventListener('mousedown', function(e) {
-        e.preventDefault();
-        fillFromAddress(matches[i]);
-        addrSuggestions.classList.remove('open');
+    function hideFields() {
+      fieldsWrap.classList.remove('open');
+      manualBtn.dataset.state = 'closed';
+      manualBtn.textContent = 'Or enter address manually';
+    }
+    function showSummary() {
+      var parts = [];
+      if ($(f.line1).value) parts.push($(f.line1).value);
+      if (f.line2 && $(f.line2).value) parts.push($(f.line2).value);
+      var tail = '';
+      if ($(f.city).value) tail += $(f.city).value;
+      if ($(f.state).value) tail += (tail ? ', ' : '') + $(f.state).value;
+      if ($(f.zip).value) tail += ' ' + $(f.zip).value;
+      if (tail) parts.push(tail);
+      summaryText.textContent = parts.join(' · ');
+      summary.classList.add('open');
+      fieldsWrap.classList.remove('open');
+      manualBtn.dataset.state = 'closed';
+      manualBtn.textContent = 'Or enter address manually';
+    }
+
+    function fillFromAddress(a, opts) {
+      $(f.line1).value = a.line1;
+      $(f.city).value = a.city;
+      $(f.state).value = a.state;
+      $(f.zip).value = a.zip;
+      search.value = a.line1 + ', ' + a.city + ', ' + a.state + ' ' + a.zip;
+      showFields();
+    }
+
+    function renderSuggestions(query) {
+      var html = '';
+      var allItems = []; // [{kind:'saved'|'new', data}]
+      if (!query || query.length === 0) {
+        // Empty: show saved addresses only
+        if (SAVED_ADDRESSES.length) {
+          html += '<div class="group-label">Saved addresses</div>';
+          SAVED_ADDRESSES.forEach(function(a, i) {
+            allItems.push({kind:'saved', data:a});
+            html += '<div class="sugg saved" data-i="' + (allItems.length-1) + '">' +
+              '<span class="pin"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-7 8-12a8 8 0 0 0-16 0c0 5 8 12 8 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span>' +
+              '<span class="text"><strong>' + a.label + '</strong><small>' + a.line1 + ' · ' + a.city + ', ' + a.state + ' ' + a.zip + '</small></span>' +
+              '<span class="saved-badge">Saved</span>' +
+            '</div>';
+          });
+          html += '<div class="manage-row"><span>Tip: type a new address to search</span><a href="#" tabindex="-1">Manage saved</a></div>';
+        }
+      } else {
+        var q = query.toLowerCase();
+        var matches = DEMO_ADDRESSES.filter(function(a) {
+          return (a.line1 + ' ' + a.city + ' ' + a.state + ' ' + a.zip).toLowerCase().indexOf(q) !== -1;
+        }).slice(0, 6);
+        // Also try matching saved by label
+        var savedMatches = SAVED_ADDRESSES.filter(function(a) {
+          return (a.label + ' ' + a.line1 + ' ' + a.city).toLowerCase().indexOf(q) !== -1;
+        });
+        if (savedMatches.length) {
+          html += '<div class="group-label">From your saved addresses</div>';
+          savedMatches.forEach(function(a) {
+            allItems.push({kind:'saved', data:a});
+            html += '<div class="sugg saved" data-i="' + (allItems.length-1) + '">' +
+              '<span class="pin"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-7 8-12a8 8 0 0 0-16 0c0 5 8 12 8 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span>' +
+              '<span class="text"><strong>' + a.label + '</strong><small>' + a.line1 + ' · ' + a.city + ', ' + a.state + ' ' + a.zip + '</small></span>' +
+              '<span class="saved-badge">Saved</span>' +
+            '</div>';
+          });
+        }
+        if (matches.length) {
+          if (savedMatches.length) html += '<div class="group-label">Suggestions</div>';
+          matches.forEach(function(a) {
+            allItems.push({kind:'new', data:a});
+            html += '<div class="sugg" data-i="' + (allItems.length-1) + '">' +
+              '<span class="pin"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-7 8-12a8 8 0 0 0-16 0c0 5 8 12 8 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span>' +
+              '<span class="text"><strong>' + a.line1 + '</strong><small>' + a.city + ', ' + a.state + ' ' + a.zip + '</small></span>' +
+            '</div>';
+          });
+        }
+        if (!matches.length && !savedMatches.length) {
+          suggestions.classList.remove('open');
+          suggestions.innerHTML = '';
+          return;
+        }
+      }
+      suggestions.innerHTML = html;
+      suggestions.classList.add('open');
+      var sec = suggestions.closest('.section'); if (sec) sec.classList.add('suggestions-open');
+      suggestions.querySelectorAll('.sugg').forEach(function(el) {
+        el.addEventListener('mousedown', function(e) {
+          e.preventDefault();
+          var idx = parseInt(el.dataset.i, 10);
+          fillFromAddress(allItems[idx].data);
+          suggestions.classList.remove('open');
+          var sec = suggestions.closest('.section'); if (sec) sec.classList.remove('suggestions-open');
+        });
       });
+    }
+
+    search.addEventListener('focus', function() { renderSuggestions(this.value); });
+    search.addEventListener('input', function() { renderSuggestions(this.value); });
+    search.addEventListener('blur', function() {
+      setTimeout(function() { suggestions.classList.remove('open'); var sec = suggestions.closest('.section'); if (sec) sec.classList.remove('suggestions-open'); }, 150);
     });
+    manualBtn.addEventListener('click', function() {
+      if (manualBtn.dataset.state === 'open') {
+        // If we have data, fold into summary; otherwise just hide
+        if ($(f.line1).value) showSummary(); else hideFields();
+      } else {
+        showFields();
+        setTimeout(function(){ $(f.line1).focus(); }, 0);
+      }
+    });
+    if (closeFieldsBtn) closeFieldsBtn.addEventListener('click', function() {
+      if ($(f.line1).value) showSummary(); else hideFields();
+    });
+    editLink.addEventListener('click', showFields);
+
+    return { showFields: showFields, showSummary: showSummary, hideFields: hideFields };
   }
-  addrSearch.addEventListener('input', function() { renderSuggestions(this.value); });
-  addrSearch.addEventListener('blur', function() {
-    setTimeout(function() { addrSuggestions.classList.remove('open'); }, 150);
+
+  var shipAddr = createAddressController({
+    searchId: 'addresssearch', suggestionsId: 'addrSuggestions',
+    fieldsWrapId: 'addrFieldsWrap', summaryId: 'addrSummary',
+    summaryTextId: 'addrSummaryText', editLinkId: 'addrEditLink',
+    manualToggleId: 'manualToggle', closeFieldsBtnId: 'closeFieldsBtn',
+    fieldIds: { line1: 'address1', line2: 'line2', city: 'city', state: 'state', zip: 'zip' }
   });
-  manualToggle.addEventListener('click', function() {
-    showAddressFields();
-    setTimeout(function(){ $('address1').focus(); }, 0);
+  var billAddr = createAddressController({
+    searchId: 'billsearch', suggestionsId: 'billSuggestions',
+    fieldsWrapId: 'billFieldsWrap', summaryId: 'billSummary',
+    summaryTextId: 'billSummaryText', editLinkId: 'billEditLink',
+    manualToggleId: 'billManualToggle', closeFieldsBtnId: 'billCloseFieldsBtn',
+    fieldIds: { line1: 'bill_address1', city: 'bill_city', state: 'bill_state', zip: 'bill_zip' }
   });
-  addrEditLink.addEventListener('click', showAddressFields);
 
   // ===== Address line 2 reveal [B-CHK024] =====
   $('line2Toggle').addEventListener('click', function() {
@@ -1816,15 +2164,23 @@
     setTimeout(function(){ $('line2').focus(); }, 0);
   });
 
-  // ===== ZIP → City/State auto-fill [B-CHK021] =====
-  // (Demo dict — production: USPS or SmartyStreets API)
-  $('zip').addEventListener('blur', function() {
-    var v = (this.value || '').slice(0, 5);
-    if (ZIP_TO_CITYSTATE[v]) {
-      $('city').value = ZIP_TO_CITYSTATE[v].city;
-      $('state').value = ZIP_TO_CITYSTATE[v].state;
-    }
+  // ===== "Save this address" — reveals optional label field =====
+  $('saveAddrCheck').addEventListener('change', function() {
+    $('saveAddrRow').classList.toggle('named', this.checked);
   });
+
+  // ===== ZIP → City/State auto-fill [B-CHK021] — for shipping and billing =====
+  function wireZipAutofill(zipId, cityId, stateId) {
+    $(zipId).addEventListener('blur', function() {
+      var v = (this.value || '').slice(0, 5);
+      if (ZIP_TO_CITYSTATE[v]) {
+        $(cityId).value = ZIP_TO_CITYSTATE[v].city;
+        $(stateId).value = ZIP_TO_CITYSTATE[v].state;
+      }
+    });
+  }
+  wireZipAutofill('zip', 'city', 'state');
+  wireZipAutofill('bill_zip', 'bill_city', 'bill_state');
 
   // ===== Billing same-as-shipping accordion [B-CHK020] =====
   $('billingSame').addEventListener('change', function() {
@@ -1866,6 +2222,13 @@
   }
 
   // ===== Credit card number formatting + brand detect [B-CHK032] =====
+  // Real brand-mark SVGs — inline so the prototype is self-contained
+  var BRAND_SVG = {
+    visa: '<svg viewBox="0 0 48 30" xmlns="http://www.w3.org/2000/svg"><rect width="48" height="30" fill="#fff"/><text x="24" y="22" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-style="italic" font-size="14" fill="#1A1F71" letter-spacing="-0.5">VISA</text></svg>',
+    mc: '<svg viewBox="0 0 48 30" xmlns="http://www.w3.org/2000/svg"><rect width="48" height="30" fill="#fff"/><circle cx="20" cy="15" r="9" fill="#EB001B"/><circle cx="28" cy="15" r="9" fill="#F79E1B" fill-opacity="0.85"/><path d="M24 8.5a9 9 0 0 0 0 13" stroke="#FF5F00" stroke-width="0" fill="#FF5F00"/></svg>',
+    amex: '<svg viewBox="0 0 48 30" xmlns="http://www.w3.org/2000/svg"><rect width="48" height="30" fill="#006FCF"/><text x="24" y="13" text-anchor="middle" font-family="Arial Black, sans-serif" font-weight="900" font-size="6" fill="#fff" letter-spacing="0.3">AMERICAN</text><text x="24" y="22" text-anchor="middle" font-family="Arial Black, sans-serif" font-weight="900" font-size="6" fill="#fff" letter-spacing="0.3">EXPRESS</text></svg>',
+    disc: '<svg viewBox="0 0 48 30" xmlns="http://www.w3.org/2000/svg"><rect width="48" height="30" fill="#fff"/><text x="24" y="20" text-anchor="middle" font-family="Arial Black, sans-serif" font-weight="900" font-size="9" fill="#FF6000">DISCOVER</text></svg>'
+  };
   var brandMap = [
     { re: /^4/, key: 'visa' },
     { re: /^(5[1-5]|2[2-7])/, key: 'mc' },
@@ -1876,26 +2239,19 @@
     for (var i=0; i<brandMap.length; i++) if (brandMap[i].re.test(num)) return brandMap[i].key;
     return null;
   }
-  var ccInput = document.getElementById('ccnumber');
-  var ccWrap = document.getElementById('ccWrap');
-  var detected = document.getElementById('detectedBrand');
+  var ccInput = $('ccnumber');
+  var brandMark = $('brandMark');
   ccInput.addEventListener('input', function(e) {
     var raw = (e.target.value || '').replace(/\D/g, '').slice(0, 19);
     var groups = raw.match(/.{1,4}/g);
     e.target.value = groups ? groups.join(' ') : '';
     var brand = detectBrand(raw);
-    if (brand) {
-      ccWrap.classList.add('has-brand');
-      detected.textContent = ({visa:'VISA', mc:'MC', amex:'AMEX', disc:'DISC'})[brand];
-      // dim others
-      ['visa','mc','amex','disc'].forEach(function(b) {
-        document.getElementById('brand-' + b).classList.toggle('dim', b !== brand);
-      });
+    if (brand && BRAND_SVG[brand]) {
+      brandMark.classList.add('active');
+      brandMark.innerHTML = BRAND_SVG[brand];
     } else {
-      ccWrap.classList.remove('has-brand');
-      ['visa','mc','amex','disc'].forEach(function(b) {
-        document.getElementById('brand-' + b).classList.remove('dim');
-      });
+      brandMark.classList.remove('active');
+      brandMark.innerHTML = '';
     }
   });
 
@@ -1917,10 +2273,14 @@
     r.addEventListener('change', refreshSelected);
   });
 
-  // ===== In-hands date validation + shipping option meetability =====
+  // ===== In-hands date: optional toggle + dynamic option meetability =====
   var inhandsInput = $('inhands');
   var inhandsFeedback = $('inhandsFeedback');
+  var inhandsLabel = $('inhandsLabel');
+  var inhandsAddBtn = $('inhandsAddBtn');
+  var inhandsClearBtn = $('inhandsClearBtn');
   var summaryInhands = $('summaryInhandsDate');
+  var summaryInhandsWrap = document.querySelector('.summary-inhands');
 
   function showInhandsFeedback(level, msg) {
     if (!level) { inhandsFeedback.classList.remove('show'); return; }
@@ -1928,64 +2288,92 @@
     inhandsFeedback.innerHTML = msg;
   }
 
+  function labelForOption(opt, inhDate) {
+    var arrIso = opt.dataset.arrival;
+    var days = opt.dataset.days;
+    var label = opt.querySelector('[data-arrival-label]');
+    var radio = opt.querySelector('input[type="radio"]');
+    var arr = new Date(arrIso + 'T00:00:00');
+    var daysSuffix = ' <span class="secondary">· ' + days + ' business day' + (days>1?'s':'') + '</span>';
+    if (!inhDate) {
+      opt.classList.remove('is-disabled');
+      radio.disabled = false;
+      label.innerHTML = '<span class="check">✓</span> Arrives ' + fmtDateShort(arrIso) + daysSuffix;
+      label.classList.remove('misses');
+      return true;
+    }
+    if (arr <= inhDate) {
+      opt.classList.remove('is-disabled');
+      radio.disabled = false;
+      var buffer = Math.round((inhDate - arr) / (1000*60*60*24));
+      var bufferText = buffer === 0 ? 'arrives on your date' : (buffer + ' day' + (buffer>1?'s':'') + ' before your date');
+      label.innerHTML = '<span class="check">✓</span> Arrives ' + fmtDateShort(arrIso) + daysSuffix + ' · ' + bufferText;
+      label.classList.remove('misses');
+      return true;
+    } else {
+      opt.classList.add('is-disabled');
+      radio.disabled = true;
+      if (radio.checked) {
+        radio.checked = false;
+        var first = document.querySelector('.ship-option:not(.is-disabled) input[type="radio"]');
+        if (first) first.checked = true;
+      }
+      label.innerHTML = 'Arrives ' + fmtDateShort(arrIso) + daysSuffix + ' — past your in-hands date';
+      label.classList.add('misses');
+      return false;
+    }
+  }
+
   function refreshShipping() {
     var inh = inhandsInput.value;
-    var inhDate = inh ? new Date(inh + 'T00:00:00') : null;
     var today = new Date(); today.setHours(0,0,0,0);
+    var inhDate = inh ? new Date(inh + 'T00:00:00') : null;
 
-    // Validate in-hands date
-    if (!inh) {
-      showInhandsFeedback('warning', '⚠ Pick an in-hands date — we\'ll match it against shipping options.');
-    } else if (inhDate < today) {
+    if (inh && inhDate < today) {
       showInhandsFeedback('error', '✗ In-hands date can\'t be in the past. Please pick a future date.');
-    } else {
-      // Compute meetable options
+      inhDate = null; // disregard for option-display
+    } else if (inh) {
       var meetable = 0;
       document.querySelectorAll('.ship-option').forEach(function(opt) {
-        var arrIso = opt.dataset.arrival;
-        var arr = new Date(arrIso + 'T00:00:00');
-        var label = opt.querySelector('[data-arrival-label]');
-        var radio = opt.querySelector('input[type="radio"]');
-        if (arr <= inhDate) {
-          opt.classList.remove('is-disabled');
-          radio.disabled = false;
-          var bufferDays = Math.round((inhDate - arr) / (1000*60*60*24));
-          var bufferText = bufferDays === 0 ? 'arrives on your date' : ('arrives ' + bufferDays + ' day' + (bufferDays>1?'s':'') + ' before');
-          label.innerHTML = '<span class="check">✓</span> Arrives ' + fmtDateShort(arrIso) + ' — ' + bufferText;
-          label.classList.remove('misses');
-          meetable++;
-        } else {
-          opt.classList.add('is-disabled');
-          radio.disabled = true;
-          if (radio.checked) {
-            radio.checked = false;
-            // Pick first meetable
-            var first = document.querySelector('.ship-option:not(.is-disabled) input[type="radio"]');
-            if (first) first.checked = true;
-          }
-          label.innerHTML = 'Arrives ' + fmtDateShort(arrIso) + ' — past your in-hands date';
-          label.classList.add('misses');
-        }
+        if (labelForOption(opt, inhDate)) meetable++;
       });
-      refreshSelected();
-      if (meetable === 0) {
-        showInhandsFeedback('error', '✗ No standard shipping option meets this date. <a href="tel:+15555555555" style="color:inherit; font-weight:700;">Call us</a> about rush options.');
-      } else if (meetable === 1) {
-        showInhandsFeedback('warning', '⚠ Only one option will arrive in time — consider giving yourself a small buffer.');
-      } else {
-        showInhandsFeedback(null);
-      }
+      if (meetable === 0) showInhandsFeedback('error', '✗ No standard shipping option meets this date. <a href="tel:+15555555555" style="color:inherit; font-weight:700;">Call us</a> about rush options.');
+      else if (meetable === 1) showInhandsFeedback('warning', '⚠ Only one option will arrive in time — consider giving yourself a small buffer.');
+      else showInhandsFeedback(null);
+    } else {
+      // No in-hands set — show all options without buffer text
+      document.querySelectorAll('.ship-option').forEach(function(opt) { labelForOption(opt, null); });
+      showInhandsFeedback(null);
     }
+    refreshSelected();
 
-    // Mirror to summary
+    // Summary chip
     if (inh && inhDate >= today) {
       summaryInhands.textContent = fmtDate(inh);
       summaryInhands.classList.remove('empty');
+      if (summaryInhandsWrap) summaryInhandsWrap.style.display = '';
     } else {
-      summaryInhands.textContent = 'Add an in-hands date';
-      summaryInhands.classList.add('empty');
+      if (summaryInhandsWrap) summaryInhandsWrap.style.display = 'none';
     }
   }
+
+  function enterInhandsMode() {
+    inhandsInput.style.display = 'inline-block';
+    inhandsClearBtn.style.display = 'inline-block';
+    inhandsAddBtn.style.display = 'none';
+    inhandsLabel.innerHTML = '<strong>In-hands date:</strong>';
+    inhandsInput.focus();
+  }
+  function exitInhandsMode() {
+    inhandsInput.value = '';
+    inhandsInput.style.display = 'none';
+    inhandsClearBtn.style.display = 'none';
+    inhandsAddBtn.style.display = 'inline-block';
+    inhandsLabel.innerHTML = '<strong>Need this by a specific date?</strong> We\'ll flag any options that won\'t arrive in time.';
+    refreshShipping();
+  }
+  inhandsAddBtn.addEventListener('click', enterInhandsMode);
+  inhandsClearBtn.addEventListener('click', exitInhandsMode);
   inhandsInput.addEventListener('change', refreshShipping);
   inhandsInput.addEventListener('input', refreshShipping);
   refreshShipping();
@@ -2275,6 +2663,7 @@
   }
   bindTooltip('discountTip');
   bindTooltip('cvvTip');
+  bindTooltip('artworkTip');
   document.addEventListener('click', function() {
     document.querySelectorAll('.tooltip-wrap.open').forEach(function(w) { w.classList.remove('open'); });
   });
@@ -2282,6 +2671,33 @@
   // ===== Items toggle (prototype: visual feedback only) =====
   $('itemsToggle').addEventListener('click', function() {
     this.textContent = this.textContent === 'View items' ? 'Hide items' : 'View items';
+  });
+
+  // ===== Trust Guard modal — open/close =====
+  document.querySelectorAll('[data-modal-open]').forEach(function(trigger) {
+    trigger.addEventListener('click', function(e) {
+      e.preventDefault();
+      var id = trigger.getAttribute('data-modal-open');
+      var modal = $(id); if (!modal) return;
+      modal.classList.add('open');
+      var close = modal.querySelector('[data-modal-close]');
+      if (close) close.focus();
+    });
+  });
+  document.querySelectorAll('[data-modal-close]').forEach(function(close) {
+    close.addEventListener('click', function() {
+      close.closest('.modal-backdrop').classList.remove('open');
+    });
+  });
+  document.querySelectorAll('.modal-backdrop').forEach(function(m) {
+    m.addEventListener('click', function(e) {
+      if (e.target === m) m.classList.remove('open');
+    });
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-backdrop.open').forEach(function(m) { m.classList.remove('open'); });
+    }
   });
 </script>
 </body>

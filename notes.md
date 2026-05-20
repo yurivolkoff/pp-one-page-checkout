@@ -118,6 +118,27 @@ Redesign PromotionPros' one-page checkout to follow Baymard guidelines while pre
   - **Color/contrast cleanup**: `--text-light` lifted from #999 to #6C6C6C (passes WCAG AA). Orange discipline tightened — brand orange reserved for Place Order CTA, logo dot, and active step number.
   - **`cart.html` placeholder** added for the step-indicator link target. Branded, minimal.
 
+- 2026-05-20 v4 iteration (review pass 2):
+  - **#1 Address manual-toggle is two-way.** Button text flips between "Or enter address manually" ↔ "Hide manual entry"; also adds an explicit "Hide details" chevron-up button at the top of the expanded fields. If the user has typed data, "hide" folds into the address summary chip (no data loss). If empty, fields just collapse.
+  - **#2 ZIP error replaces hint** (same vertical slot). `.is-invalid .help { display: none; }` rule — applies to any field that has both hint + error.
+  - **#3 Address field order reworked.** Row is now **City (1.2fr) | State (1fr) | ZIP (0.9fr)** — US-conventional order, State at 1fr wide enough for "IL — Illinois". Line 2 stays behind the link per Baymard B-CHK024.
+  - **#4 Billing follows the same pattern.** Replicated the search + suggestions + collapsible structured fields + summary chip in the billing block, including the address controller factory pattern so JS stays DRY.
+  - **#5 Saved addresses.** 3 demo entries (Acme HQ, Acme Warehouse, Trade Show Booth — Las Vegas) appear in the same suggestions dropdown when the input is focused-empty. Each row shows a "SAVED" badge. Typing switches to autocomplete results, with saved-matches grouped under "From your saved addresses" if any. Bottom of the saved list has "Manage saved" link (out-of-prototype scope). When fields are open, a "Save this address for future orders" checkbox at the bottom reveals an optional label field on check.
+  - **#6 In-hands optional.** The prominent amber block is replaced with a compact toggle: "🗓 Need this by a specific date? [Add in-hands date]". Date picker appears inline when toggled. "Remove" link reverts.
+  - **#6 Disclaimer moved.** "Heads up: arrival dates assume…" + carrier-responsibility line now appears **above** the shipping options list — users see it before choosing.
+  - **#7 Business days alongside arrival dates.** Each option shows "Arrives Tue, May 26 · 5 business days" (with the days in muted secondary text). When an in-hands date is set, also shows buffer text.
+  - **#8 Badges replaced.** "Cheapest" removed. FedEx Ground gets a green "Most popular" badge (B-CHK017 still satisfied — cheapest is the default). FedEx Overnight gets a navy "Fastest" badge.
+  - **#9 Card icons cleaned up.** Static `VISA / MC / AMEX / DISC` strip removed entirely from the top of the CC frame. Inside the card-number input on the right, a real Visa/MC/Amex/Discover mark SVG appears only when a card type is detected. Empty input → no logo.
+  - **#10 Secure-Transaction banner + modal copied from admin.promotionpros.com.** Same trigger styling, same modal content (Trust Guard seal + "Your payment is protected by 256-bit SSL encryption…" + View certificate link to app.trustguard.com). Placed in **two locations**: inside the CC frame (replaces the previous "Encrypted & PCI-DSS compliant" label) and directly below the Place Order button in the right rail. Modal closes on backdrop click, X button, or Escape.
+  - **#11 Artwork reframed.** Summary chip label changed from "Artwork" → **"Artwork needed"** with a tooltip explaining the 24-hour proof window. Block H4 changed from "No artwork uploaded yet" → "Add your artwork". Section hint changed to "We'll proof your design within 24 hours of receiving it."
+  - **#12 Order details → Notes.** Section header renamed; helper text emphasises **Optional**.
+  - **Decoration cleanup:** removed the gold chip ::before/::after decoration on the CC frame — the security trigger is the primary signal now, the chip was ambiguous (per the earlier audit).
+  - **Stacking fix:** address sections lift to `z-index: 100` while their suggestions dropdown is open, so it renders above subsequent sections.
+
 ## v3 verification
 
 Playwright structural check: 6 sections present, 3 payment tabs, 4 shipping options (all wired to in-hands meetability), address fields collapsed by default, billing fields collapsed by default, bottom CTA present, step indicator emits as `<a>`, summary artwork chip reflects "Not uploaded yet" by default. Quote-tab click swaps both top + bottom CTA labels to "Request quote — no charge" and the icon to envelope. No JS console errors.
+
+## v4 verification
+
+Playwright check: address search placeholder matches admin checkout, in-hands toggle button present (date input hidden by default), "Most popular" + "Fastest" badges present, no "Cheapest" badge, brand-mark element present, static brand strip removed, 2 secure-transaction triggers (CC + summary), trust modal present, section 6 header reads "Notes", summary artwork label reads "Artwork needed", artwork H4 reads "Add your artwork", billing has its own search input. Focus-on-empty in the shipping address opens the saved-addresses dropdown showing 3 entries; the section lifts above subsequent sections to render cleanly.
